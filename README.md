@@ -9,3 +9,5 @@ nvm use        # Node 22
 npm install
 npm run dev
 ```
+
+Running, testing and resetting the daily game: [docs/02_Running_and_Testing.md](docs/02_Running_and_Testing.md).

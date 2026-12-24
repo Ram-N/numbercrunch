@@ -1,6 +1,7 @@
 # CLAUDE.md — NumberCrunch
 
-Daily math puzzle: 8 one-shot rounds of arranging digits into primes, multiples and perfect squares. Spec: `docs/00_PRD.md`. Build plan and phase status: `docs/01_Implementation_Plan.md` (keep it updated when a phase finishes).
+Daily math puzzle: 8 one-shot rounds of arranging digits into primes, multiples and perfect squares. Spec: `docs/00_PRD.md`.
+How to run, test and reset it: `docs/02_Running_and_Testing.md`. Build plan and phase status: `docs/01_Implementation_Plan.md` (keep it updated when a phase finishes).
 
 ## Commands (Node 22: `source ~/.nvm/nvm.sh && nvm use` first; WSL's default is 20)
 ```bash
