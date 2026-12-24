@@ -13,6 +13,9 @@ export default defineConfig({
     }),
     tailwindcss(),
   ],
+  // Own port: 5173 is shared with other local apps, and a PWA's service worker there hijacks the page
+  server: { port: 5180, strictPort: true },
+  preview: { port: 4180, strictPort: true },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

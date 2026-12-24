@@ -15,21 +15,25 @@ Run `nvm use` again in every new terminal before the commands below.
 ## Play it
 
 ```bash
-npm run dev        # → http://localhost:5173
+npm run dev        # → http://localhost:5180
 ```
 
-The page opens straight into today's Daily Puzzle. Vite reloads the page when you save a file.
+The page opens straight into today's Daily Puzzle. Vite reloads the page when you save a file. The port is fixed (`strictPort`): if 5180 is busy, the server stops with an error instead of moving to another port; stop the other server first.
 
 To check the production build:
 
 ```bash
 npm run build      # type-check + build into dist/
-npm run preview    # serves dist/ → http://localhost:4173
+npm run preview    # serves dist/ → http://localhost:4180
 ```
+
+### A React page or 404s for `main.tsx`
+
+If the console shows `main.tsx`, `@react-refresh`, `workbox` or `manifest.webmanifest` errors, that's another local app's service worker (a PWA such as OpenSpectrum or Reconnect) still controlling the port. NumberCrunch has no service worker. Fix: DevTools → Application → Service workers → **Unregister**, then Storage → **Clear site data**, and reload. NumberCrunch uses port 5180 so this shouldn't happen on its own address.
 
 ### Starting today's puzzle again
 
-A played game is saved in the browser, so a reload never gives a second attempt. To start over, open DevTools → Application → Local Storage → `localhost:5173` and delete:
+A played game is saved in the browser, so a reload never gives a second attempt. To start over, open DevTools → Application → Local Storage → `localhost:5180` and delete:
 
 | Key | Holds |
 |---|---|

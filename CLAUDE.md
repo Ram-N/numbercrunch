@@ -5,7 +5,7 @@ How to run, test and reset it: `docs/02_Running_and_Testing.md`. Build plan and 
 
 ## Commands (Node 22: `source ~/.nvm/nvm.sh && nvm use` first; WSL's default is 20)
 ```bash
-npm run dev            # → http://localhost:5173
+npm run dev            # → http://localhost:5180
 npm run build          # type-check + build
 npm run test:unit      # Vitest (watch); `npx vitest run` for one pass
 npm run lint           # oxlint + eslint; keep it at zero
