@@ -1,0 +1,36 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`dailySet > is pinned for fixed dates (change deliberately) 1`] = `
+[
+  [
+    "prime:standard:-:145:3 → 451 → 541",
+    "square:standard:-:136:3 → 163 → 361",
+    "prime:unfactor:-:0367:4:6370 → 6370 → 6073",
+    "prime:unfactor:-:2689:4:9268 → 9268 → 8269",
+    "multiple:standard:6r0:1589:3 → 8591 → 198,918",
+    "square:standard:-:00446:4 → 04046 → 6400",
+    "multiple:remainder:19r11:33899:5 → 38993 → 39398,98393",
+    "multiple:standard:19r0:11377:5 → 77131 → 77311",
+  ],
+  [
+    "multiple:standard:6r0:249:3 → 429 → 294,492,924,942",
+    "multiple:standard:25r0:157:3 → 715 → 175",
+    "square:standard:-:1237:4 → 1273 → 3721",
+    "square:standard:-:0235:4 → 2350 → 3025",
+    "prime:unfactor:-:2459:4:2495 → 2495 → 2459",
+    "prime:standard:-:24478:3 → 44827 → 487,827",
+    "multiple:remainder:19r1:12477:3 → 47712 → 172,742",
+    "prime:standard:-:3588:3 → 8853 → 853,883",
+  ],
+  [
+    "prime:standard:-:067:3 → 076 → 607",
+    "multiple:standard:12r0:123:3 → 123 → 132,312",
+    "prime:unfactor:-:0679:4:9076 → 9076 → 6079,9067",
+    "multiple:standard:8r0:0125:4 → 0251 → 1520,5120",
+    "multiple:remainder:8r7:4578:3 → 4578 → 487,847",
+    "square:standard:-:1124:3 → 2411 → 121",
+    "square:standard:-:4689:4 → 8469 → 8649",
+    "prime:standard:-:00257:5 → 05702 → 20507,50207",
+  ],
+]
+`;

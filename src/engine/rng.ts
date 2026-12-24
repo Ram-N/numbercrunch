@@ -28,3 +28,18 @@ export function dateToSeed(dateStr: string): number {
 export function todayUtc(now = new Date()): string {
   return now.toISOString().slice(0, 10)
 }
+
+export function pick<T>(rand: Rand, items: readonly T[]): T {
+  if (items.length === 0) throw new Error('pick from an empty list')
+  return items[Math.floor(rand() * items.length)]!
+}
+
+/** Fisher–Yates on a copy. */
+export function shuffle<T>(rand: Rand, items: readonly T[]): T[] {
+  const out = [...items]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1))
+    ;[out[i], out[j]] = [out[j]!, out[i]!]
+  }
+  return out
+}

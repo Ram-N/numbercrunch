@@ -1,6 +1,6 @@
 # NumberCrunch: Implementation Plan
 
-Companion to `00_PRD.md`. Status: approved 2026-12-23. Phase 0 done 2026-12-23.
+Companion to `00_PRD.md`. Status: approved 2026-12-23. Phases 0–1 done 2026-12-23.
 
 ## 1. Shape: follow DateGolf
 
@@ -55,6 +55,8 @@ categories/         one file per category, all implementing one interface:
   multiple.ts       parameterised by divisor + remainder
   square.ts         nearest squares below/above, digital root
 arrange.ts          distinct k-arrangements of a multiset, no leading zero (dedupe by value)
+difficulty.ts       shapes (pool, length), caps and repeats per difficulty
+numberTheory.ts     sieve-backed isPrime/smallestFactor, isqrt, digit helpers
 catalogue.ts        enumerate pools per config → puzzles that pass the quality gate (memoised)
 unfactor.ts         one-swap neighbourhood, start-state selection
 generator.ts        daily(date) and practice(options, seed) → Puzzle[]
@@ -74,6 +76,10 @@ interface Category<P = void> {
 }
 ```
 
+As built, `explain`/`tip` take only `(n, params)`, and `paramGroups` replaces `params` so each divisor is equally likely however many remainders it has.
+
+**Performance (measured 2026-12-23):** a cold `dailySet` takes 4–220 ms on a desktop (the 5-digit Un-Factor catalogue is the slow part), so maybe ~1 s on a phone. Phase 2 caches the day's set with the saved game, so it's paid once per day; if first load still feels slow, generate after first paint or make the catalogue lazy per pool.
+
 Numbers stay ≤ 99,999, so plain `number` is integer-safe; `Math.isqrt` doesn't exist, so square check is `r = Math.round(Math.sqrt(n)); r*r === n` as the PRD says.
 
 **Daily set:** rounds 1–8 get difficulty E E M M M H H H; the 3/3/2 category mix is shuffled over the rounds by the seed, with one constraint: at most one SquareDance in rounds 1–2 (Easy squares are scarce). Puzzle id for answer recording: `category:variant:param:sortedPool:length`, e.g. `multiple:remainder:7r3:13579:4` (stable, so the same puzzle recurring on another day counts as the same item).
@@ -91,7 +97,7 @@ Numbers stay ≤ 99,999, so plain `number` is integer-safe; `Math.isqrt` doesn't
 | Phase | Work | Done when |
 |---|---|---|
 | 0 ✅ | Scaffold like DateGolf (create-vue, Tailwind 4, shadcn-vue, Vitest, lint), `CLAUDE.md`, `git init`, SPA `vercel.json` | `npm run build`, `test:unit`, `lint` clean |
-| 1 | Engine (§3) with tests: validators vs brute force, catalogue counts per config, cap enforcement, Un-Factor one-swap rule, date determinism snapshot | Every config has puzzles; same date → same 8 puzzles |
+| 1 ✅ | Engine (§3) with tests: validators vs brute force, catalogue counts per config, cap enforcement, Un-Factor one-swap rule, date determinism snapshot | Every config has puzzles; same date → same 8 puzzles |
 | 2 | Daily UI: tap + keyboard, guardrails, feedback panel (diagnostic, all answers, tip), summary + share, localStorage resume/lock, streak | PRD §10 criteria 1–4, 6 (tap/keyboard), checked on phone width in Playwright |
 | 3 | Practice: Category Focus, Hard, Marathon, Timed (20 s) | PRD §10 criteria 5, 7 |
 | 4 | Drag-and-drop | Works on touch and mouse |
