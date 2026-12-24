@@ -1,6 +1,6 @@
 # NumberCrunch: Implementation Plan
 
-Companion to `00_PRD.md`. Status: approved 2026-12-23. Phases 0–1 done 2026-12-23.
+Companion to `00_PRD.md`. Status: approved 2026-12-23. Phases 0–2 done 2026-12-23.
 
 ## 1. Shape: follow DateGolf
 
@@ -91,6 +91,7 @@ Numbers stay ≤ 99,999, so plain `number` is integer-safe; `Math.isqrt` doesn't
 - Components: `TopBar`, `ChallengeCard`, `AnswerSlots`, `DigitTray`, `ActionBar`, `FeedbackPanel`, `SummaryCard`, `TimerRing`.
 - Input: tap-to-place / tap-to-swap first (one pointer handler); keyboard (digits, Backspace, Enter) via a composable. Drag-and-drop last, with pointer events (no library), since tap covers mobile.
 - Guardrails (PRD §4): leading 0 is refused at placement time (shake + "Cannot start with 0"), so it can never reach Submit.
+- As built (phase 2): arranging is a pure module, `engine/board.ts` (place, tap-to-select then swap/move, tap again to take back, Backspace, typed digits). The store is `stores/daily.ts`; the saved game (`services/persistence.ts`) holds the day's puzzles, so they are generated once a day. Un-Factor allows any swaps while arranging, and Submit refuses anything but exactly one swap from the start. Time is the sum of time on each round (a reload restarts the current round's clock). Theme: amber `--primary`, `--correct`/`--wrong` tokens in `main.css`.
 
 ## 5. Phases
 
@@ -98,7 +99,7 @@ Numbers stay ≤ 99,999, so plain `number` is integer-safe; `Math.isqrt` doesn't
 |---|---|---|
 | 0 ✅ | Scaffold like DateGolf (create-vue, Tailwind 4, shadcn-vue, Vitest, lint), `CLAUDE.md`, `git init`, SPA `vercel.json` | `npm run build`, `test:unit`, `lint` clean |
 | 1 ✅ | Engine (§3) with tests: validators vs brute force, catalogue counts per config, cap enforcement, Un-Factor one-swap rule, date determinism snapshot | Every config has puzzles; same date → same 8 puzzles |
-| 2 | Daily UI: tap + keyboard, guardrails, feedback panel (diagnostic, all answers, tip), summary + share, localStorage resume/lock, streak | PRD §10 criteria 1–4, 6 (tap/keyboard), checked on phone width in Playwright |
+| 2 ✅ | Daily UI: tap + keyboard, guardrails, feedback panel (diagnostic, all answers, tip), summary + share, localStorage resume/lock, streak | PRD §10 criteria 1–4, 6 (tap/keyboard), checked on phone width in Playwright |
 | 3 | Practice: Category Focus, Hard, Marathon, Timed (20 s) | PRD §10 criteria 5, 7 |
 | 4 | Drag-and-drop | Works on touch and mouse |
 | 5 | games-api: `numbercrunch` validator in `src/answers.ts` + route, `<genwise-auth>` with streak chip, `saveAttempt` on finish (answers: puzzle id, submitted number, correct, ms) | Signed-in play saves; guests send nothing |

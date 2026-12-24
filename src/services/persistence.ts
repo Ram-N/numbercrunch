@@ -1,0 +1,87 @@
+// localStorage for the Daily Puzzle: today's game (so a submitted round stays submitted) and streaks.
+import type { Puzzle } from '@/engine/types'
+
+const KEYS = {
+  SESSION: 'numbercrunch_daily',
+  STATS: 'numbercrunch_stats',
+} as const
+
+export interface RoundRecord {
+  digits: number[]
+  correct: boolean
+  /** Time on the round, for the soft time stat. */
+  ms: number
+}
+
+export interface DailySession {
+  version: 1
+  date: string
+  /** Stored so a resumed game never depends on the generator staying unchanged. */
+  puzzles: Puzzle[]
+  results: (RoundRecord | null)[]
+  /** Round on screen; puzzles.length = the summary. */
+  current: number
+}
+
+export interface PlayerStats {
+  streak: number
+  longestStreak: number
+  played: number
+  perfect: number
+  lastPlayedDate: string | null
+}
+
+export function saveSession(session: DailySession): void {
+  try {
+    localStorage.setItem(KEYS.SESSION, JSON.stringify(session))
+  } catch {
+    // localStorage may be unavailable (private mode, quota)
+  }
+}
+
+export function loadSession(date: string): DailySession | null {
+  try {
+    const raw = localStorage.getItem(KEYS.SESSION)
+    if (!raw) return null
+    const session = JSON.parse(raw) as DailySession
+    return session.version === 1 && session.date === date ? session : null
+  } catch {
+    return null
+  }
+}
+
+const DEFAULT_STATS: PlayerStats = { streak: 0, longestStreak: 0, played: 0, perfect: 0, lastPlayedDate: null }
+
+export function loadStats(): PlayerStats {
+  try {
+    const raw = localStorage.getItem(KEYS.STATS)
+    return raw ? { ...DEFAULT_STATS, ...JSON.parse(raw) } : { ...DEFAULT_STATS }
+  } catch {
+    return { ...DEFAULT_STATS }
+  }
+}
+
+/** Counts a finished daily once per date; the streak is consecutive UTC days. */
+export function recordCompletion(date: string, score: number, total: number): PlayerStats {
+  const stats = loadStats()
+  if (stats.lastPlayedDate === date) return stats
+  stats.streak = stats.lastPlayedDate === previousDay(date) ? stats.streak + 1 : 1
+  stats.longestStreak = Math.max(stats.longestStreak, stats.streak)
+  stats.played += 1
+  if (score === total) stats.perfect += 1
+  stats.lastPlayedDate = date
+  try {
+    localStorage.setItem(KEYS.STATS, JSON.stringify(stats))
+  } catch {}
+  return stats
+}
+
+/** Streak shown before today's game is done: it lapses once a day is missed. */
+export function liveStreak(stats: PlayerStats, today: string): number {
+  const last = stats.lastPlayedDate
+  return last === today || last === previousDay(today) ? stats.streak : 0
+}
+
+export function previousDay(date: string): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+}
