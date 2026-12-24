@@ -1,0 +1,107 @@
+# NumberCrunch: Implementation Plan
+
+Companion to `00_PRD.md`. Status: approved 2026-12-23. Phase 0 done 2026-12-23.
+
+## 1. Shape: follow DateGolf
+
+DateGolf is the closest sibling (daily, seeded, pure engine, games-api sign-in), so copy its structure:
+
+| Concern | DateGolf | NumberCrunch |
+|---|---|---|
+| Stack | Vue 3 + Pinia + TS, Vite, Tailwind 4, Vitest, oxlint + eslint | Same. New UI, so shadcn-vue components (Button, Dialog, Toggle) + vue-sonner per the workspace default |
+| Engine | `src/engine/` pure TS, zero Vue/Pinia | Same rule; it's the bulk of the work here |
+| Daily seed | mulberry32 over the `YYYY-MM-DD` UTC string | Same function (copy, don't import across repos) |
+| Data | SQLite → JSON export | **None.** Puzzles are computed, not authored. No data pipeline, no review dashboard |
+| Persistence | `services/persistence.ts` (localStorage) | Same pattern |
+| Sign-in / answers | `<genwise-auth>` + `genwiseAuth.recordAttempt()` | Same; game key `numbercrunch` |
+| Hosting | Vercel, `dategolf.genwise.in`, SPA rewrite | Vercel, `numbercrunch.genwise.in` |
+
+The big difference from History/Geography: there is no content to curate. Correctness is provable, so tests replace the content review step: every puzzle's `validSolutions` is checked by brute force in Vitest.
+
+## 2. PRD issues found (feasibility check, 2026-12-23)
+
+Every digit pool for the PRD's configs, enumerated (numbers are pools that give 1 or 2 solutions out of all pools).
+
+| Config | Distinct digits only | Digits may repeat (max 2 of each) |
+|---|---|---|
+| Prime, pool 5, length 5 | **0 / 252** | 110 / 1452 |
+| Prime, pool 5, length 4 | 3 / 252 | 194 / 1452 |
+| ÷7, pool 5, length 4 | **0 / 252** | **0 / 1452** |
+| ÷7 rem 3, pool 5, length 5 | 0 / 252 | 45 / 1452 |
+| Square, pool 5, length 4 | 120 / 252 | 447 / 1452 |
+
+Consequences:
+
+1. **Hard rounds need repeated digits.** With 5 distinct digits, a 5-digit prime pool almost always has either 0 primes (digit sum divisible by 3) or many. PRD §7.2 says "prefer unique digits unless flagged"; Hard rounds will be flagged most of the time.
+2. **Not every divisor fits every config** (÷7 with a 5-pool → 4 digits never has ≤2 answers: 120 arrangements, ~17 multiples). The generator picks the divisor from those that have puzzles for that config, not the other way round.
+3. **Random pool + rejection is the wrong generator.** The whole space is tiny (≤1452 pools per config), so enumerate it once, keep the pools that pass the quality gate, and let the seed pick from that list. Benefits: it can never fail or loop, it's fast (well under 100 ms in the browser), and a test can report how many puzzles each config has, so an empty config is caught at build time, not on someone's daily.
+4. **Un-Factor needs its own rules** the PRD leaves open:
+   - Pool = the slots (no spare tiles); the start is composite with no leading zero.
+   - `validSolutions` = primes reachable by **one** swap from the start. The caps apply to that list.
+   - UI: after one swap, Submit is enabled and further swaps are allowed only as "undo" (back to start), so "exactly two tiles" is enforced by construction.
+5. **Easy Spot tip should fit the miss**, not be fixed per category: digit sum divisible by 3 → digit-sum rule; ends in 0/2/4/5/6/8 → ending rule; square ending in 2/3/7/8 → ending rule; digital root not 1/4/7/9 → square digital-root rule. Fall back to the generic tip.
+6. **Divisors without a classroom rule** (7, 13, 17, 19) give weak tips. Proposal: Easy/Medium draw from 3, 4, 6, 8, 9, 11, 12, 25 (all have rules students learn); Hard adds 7, 13, 17, 19 with "subtract the nearest multiple" style tips. The PRD's list (7, 11, 13, 14, 17, 19, 25) would make most tips "just divide".
+7. **One-shot must survive reload.** Save the submitted answer to localStorage *before* showing feedback; on reload, a submitted round shows its result, never a fresh attempt. (Same idea as DateGolf's used-event rule.)
+8. **Daily date = UTC** (DateGolf convention; rolls over at 05:30 IST, which suits GenWise students). Changing the generator changes past and today's puzzles, so a snapshot test pins the puzzles for a fixed set of dates; a deliberate change updates the snapshot from a future date only.
+
+## 3. Engine design (`src/engine/`)
+
+```
+types.ts            Category, Variant, Difficulty, Puzzle, ValidationResult (PRD §8 + `tip`)
+rng.ts              mulberry32, dateToSeed, pick/shuffle helpers
+categories/         one file per category, all implementing one interface:
+  index.ts          registry: { prime, multiple, square } (post-MVP: cube, triangular, …)
+  prime.ts          test(n), explain(n) → smallest factor, tips(n, pool)
+  multiple.ts       parameterised by divisor + remainder
+  square.ts         nearest squares below/above, digital root
+arrange.ts          distinct k-arrangements of a multiset, no leading zero (dedupe by value)
+catalogue.ts        enumerate pools per config → puzzles that pass the quality gate (memoised)
+unfactor.ts         one-swap neighbourhood, start-state selection
+generator.ts        daily(date) and practice(options, seed) → Puzzle[]
+validate.ts         validate(puzzle, digits) → ValidationResult (+ guardrail errors for incomplete / leading 0)
+share.ts            "NumberCrunch 2026-12-23 · 6/8 🟩🟩🟩🟥🟩🟩🟥🟩"
+```
+
+Category interface (so new categories plug in without touching the game engine, PRD §8):
+
+```ts
+interface Category<P = void> {
+  id: 'prime' | 'multiple' | 'square'
+  params(rand, difficulty): P[]          // e.g. divisors/remainders allowed at this difficulty
+  test(n: number, p: P): boolean
+  explain(n: number, p: P): ValidationResult  // diagnostic for a miss
+  tip(n: number, pool: number[], p: P): string
+}
+```
+
+Numbers stay ≤ 99,999, so plain `number` is integer-safe; `Math.isqrt` doesn't exist, so square check is `r = Math.round(Math.sqrt(n)); r*r === n` as the PRD says.
+
+**Daily set:** rounds 1–8 get difficulty E E M M M H H H; the 3/3/2 category mix is shuffled over the rounds by the seed, with one constraint: at most one SquareDance in rounds 1–2 (Easy squares are scarce). Puzzle id for answer recording: `category:variant:param:sortedPool:length`, e.g. `multiple:remainder:7r3:13579:4` (stable, so the same puzzle recurring on another day counts as the same item).
+
+## 4. App (`src/`)
+
+- `stores/game.ts` (Pinia): mode, rounds, per-round state (placed tiles, submitted, result), timer, marathon streak. Guards against double submit (a `submitting` flag plus "already submitted" check).
+- `views/DailyView.vue` (`/`), `views/PracticeView.vue` (`/practice`), summary as a phase of the daily view (DateGolf's landing / playing / revealing / complete).
+- Components: `TopBar`, `ChallengeCard`, `AnswerSlots`, `DigitTray`, `ActionBar`, `FeedbackPanel`, `SummaryCard`, `TimerRing`.
+- Input: tap-to-place / tap-to-swap first (one pointer handler); keyboard (digits, Backspace, Enter) via a composable. Drag-and-drop last, with pointer events (no library), since tap covers mobile.
+- Guardrails (PRD §4): leading 0 is refused at placement time (shake + "Cannot start with 0"), so it can never reach Submit.
+
+## 5. Phases
+
+| Phase | Work | Done when |
+|---|---|---|
+| 0 ✅ | Scaffold like DateGolf (create-vue, Tailwind 4, shadcn-vue, Vitest, lint), `CLAUDE.md`, `git init`, SPA `vercel.json` | `npm run build`, `test:unit`, `lint` clean |
+| 1 | Engine (§3) with tests: validators vs brute force, catalogue counts per config, cap enforcement, Un-Factor one-swap rule, date determinism snapshot | Every config has puzzles; same date → same 8 puzzles |
+| 2 | Daily UI: tap + keyboard, guardrails, feedback panel (diagnostic, all answers, tip), summary + share, localStorage resume/lock, streak | PRD §10 criteria 1–4, 6 (tap/keyboard), checked on phone width in Playwright |
+| 3 | Practice: Category Focus, Hard, Marathon, Timed (20 s) | PRD §10 criteria 5, 7 |
+| 4 | Drag-and-drop | Works on touch and mouse |
+| 5 | games-api: `numbercrunch` validator in `src/answers.ts` + route, `<genwise-auth>` with streak chip, `saveAttempt` on finish (answers: puzzle id, submitted number, correct, ms) | Signed-in play saves; guests send nothing |
+| 6 | Deploy: Vercel project, `numbercrunch.genwise.in` (needs a TXT + CNAME from GenWise), link from games.genwise.in hub | Ram's call; outward-facing |
+| Later | PRD §5.4 categories; "Math" as a third Elo subject in the item-difficulty plan | |
+
+
+## 6. Decisions (Ram, 2026-12-23)
+
+1. **Digits may repeat** (at most 2 of each), so the Hard configs exist (§2.1).
+2. **Divisors:** 3, 4, 6, 8, 9, 11, 12, 25 for Easy/Medium; Hard adds 7, 13, 17, 19 (§2.6).
+3. **Repo:** own public repo `Ram-N/numbercrunch`.
