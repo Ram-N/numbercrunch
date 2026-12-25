@@ -18,7 +18,7 @@ Run `nvm use` again in every new terminal before the commands below.
 npm run dev        # → http://localhost:5180
 ```
 
-The page opens straight into today's Daily Puzzle. Vite reloads the page when you save a file. The port is fixed (`strictPort`): if 5180 is busy, the server stops with an error instead of moving to another port; stop the other server first.
+The page opens straight into today's Daily Puzzle; Practice Mode is at `/practice` (the tab in the top bar). Vite reloads the page when you save a file. The port is fixed (`strictPort`): if 5180 is busy, the server stops with an error instead of moving to another port; stop the other server first.
 
 To check the production build:
 
@@ -39,6 +39,8 @@ A played game is saved in the browser, so a reload never gives a second attempt.
 |---|---|
 | `numbercrunch_daily` | Today's 8 puzzles, your answers and the round you're on |
 | `numbercrunch_stats` | Streak, games played, perfect games |
+| `numbercrunch_practice_stats` | Practice rounds, accuracy, best marathon |
+| `numbercrunch_practice_options` | The Practice options last chosen |
 
 Or run `localStorage.clear()` in the DevTools console and reload.
 
@@ -64,6 +66,7 @@ What they cover:
 | Pinned dates | `__snapshots__/generator.test.ts.snap` | Three dates' puzzle sets are saved; any generator change that alters them fails |
 | Answers | `validate.test.ts`, `board.test.ts` | Leading 0, incomplete answers, the Un-Factor one-swap rule, placing and swapping tiles |
 | Game | `src/stores/__tests__/daily.test.ts`, `src/services/__tests__/persistence.test.ts` | Reload keeps a submitted round locked, a full 8-round game, streak counting |
+| Practice | `src/engine/__tests__/practice.test.ts`, `src/stores/__tests__/practice.test.ts` | Focus and Hard Mode rules, Marathon ending at the first miss, the 20 s time-out (fake timers) |
 
 ### When the pinned-dates test fails
 

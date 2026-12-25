@@ -1,5 +1,5 @@
 // localStorage for the Daily Puzzle: today's game (so a submitted round stays submitted) and streaks.
-import type { Puzzle } from '@/engine/types'
+import type { CategoryId, Puzzle } from '@/engine/types'
 
 const KEYS = {
   SESSION: 'numbercrunch_daily',
@@ -13,6 +13,8 @@ export interface RoundRecord {
   ms: number
   /** Rule Card opened before answering (doesn't change the score; for answer data). Absent in older saves. */
   ruleCard?: boolean
+  /** Practice Timed Mode: the 20 seconds ran out (scores 0). */
+  timedOut?: boolean
 }
 
 export interface DailySession {
@@ -93,3 +95,44 @@ export function liveStreak(stats: PlayerStats, today: string): number {
 export function previousDay(date: string): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
 }
+
+// ── Practice (never touches the daily streak) ────────────────────────────────
+const PRACTICE_KEYS = { STATS: 'numbercrunch_practice_stats', OPTIONS: 'numbercrunch_practice_options' } as const
+
+export interface PracticeStats {
+  rounds: number
+  correct: number
+  bestMarathon: number
+  bestMarathonHard: number
+}
+
+export interface PracticeSettings {
+  category: CategoryId | null
+  hard: boolean
+  marathon: boolean
+  timed: boolean
+}
+
+const DEFAULT_PRACTICE_STATS: PracticeStats = { rounds: 0, correct: 0, bestMarathon: 0, bestMarathonHard: 0 }
+export const DEFAULT_PRACTICE_SETTINGS: PracticeSettings = { category: null, hard: false, marathon: false, timed: false }
+
+function readJson<T extends object>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? { ...fallback, ...JSON.parse(raw) } : { ...fallback }
+  } catch {
+    return { ...fallback }
+  }
+}
+
+function writeJson(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {}
+}
+
+export const loadPracticeStats = () => readJson(PRACTICE_KEYS.STATS, DEFAULT_PRACTICE_STATS)
+export const savePracticeStats = (stats: PracticeStats) => writeJson(PRACTICE_KEYS.STATS, stats)
+/** Last options chosen, so Practice opens where the player left it. */
+export const loadPracticeSettings = () => readJson(PRACTICE_KEYS.OPTIONS, DEFAULT_PRACTICE_SETTINGS)
+export const savePracticeSettings = (s: PracticeSettings) => writeJson(PRACTICE_KEYS.OPTIONS, s)

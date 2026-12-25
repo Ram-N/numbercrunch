@@ -102,3 +102,41 @@ export function dailySet(date: string): Puzzle[] {
 export function categoryOf(puzzle: Puzzle): Category {
   return CATEGORIES[puzzle.category]
 }
+
+// ── Practice (PRD §2): unlimited, random, never touches the daily streak ──────
+
+export interface PracticeOptions {
+  /** Category Focus; null mixes them like the daily (3/3/2). */
+  category: CategoryId | null
+  /** Hard Mode: Medium/Hard only, at most 2 valid answers. */
+  hard: boolean
+}
+
+export const PRACTICE_SET_SIZE = 8
+
+/** Round index → difficulty: the daily ramp (E E M M M H H …), or M M M H H … in Hard Mode. */
+export function practiceDifficulty(index: number, hard: boolean): Difficulty {
+  if (hard) return index < 3 ? 'medium' : 'hard'
+  return index < 2 ? 'easy' : index < 5 ? 'medium' : 'hard'
+}
+
+/**
+ * One practice puzzle for round `index`. Marathon calls this round by round; `seen` holds puzzle ids
+ * already played this run, avoided while other puzzles exist.
+ */
+export function practicePuzzle(options: PracticeOptions, index: number, rand: Rand, seen = new Set<string>()): Puzzle {
+  const category = options.category ?? pick(rand, DAILY_MIX)
+  const difficulty = practiceDifficulty(index, options.hard)
+  const opts = options.hard ? { cap: 2 } : {}
+  let puzzle = generatePuzzle(category, difficulty, rand, opts)
+  for (let tries = 0; tries < 5 && seen.has(puzzle.id); tries++) puzzle = generatePuzzle(category, difficulty, rand, opts)
+  seen.add(puzzle.id)
+  return puzzle
+}
+
+/** A practice set of 8: focused, or the daily mix in random order. */
+export function practiceSet(options: PracticeOptions, rand: Rand): Puzzle[] {
+  const order = options.category ? DAILY_MIX.map(() => options.category!) : shuffle(rand, DAILY_MIX)
+  const seen = new Set<string>()
+  return order.map((category, i) => practicePuzzle({ ...options, category }, i, rand, seen))
+}

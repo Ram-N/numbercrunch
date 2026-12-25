@@ -1,6 +1,6 @@
 # NumberCrunch: Implementation Plan
 
-Companion to `00_PRD.md`. Status: approved 2026-12-23. Phases 0–2 done 2026-12-23.
+Companion to `00_PRD.md`. Status: approved 2026-12-23. Phases 0–4 done (0–2 on 2026-12-23, 3–4 on 2026-12-24).
 
 ## 1. Shape: follow DateGolf
 
@@ -100,7 +100,7 @@ Numbers stay ≤ 99,999, so plain `number` is integer-safe; `Math.isqrt` doesn't
 | 0 ✅ | Scaffold like DateGolf (create-vue, Tailwind 4, shadcn-vue, Vitest, lint), `CLAUDE.md`, `git init`, SPA `vercel.json` | `npm run build`, `test:unit`, `lint` clean |
 | 1 ✅ | Engine (§3) with tests: validators vs brute force, catalogue counts per config, cap enforcement, Un-Factor one-swap rule, date determinism snapshot | Every config has puzzles; same date → same 8 puzzles |
 | 2 ✅ | Daily UI: tap + keyboard, guardrails, feedback panel (diagnostic, all answers, tip), summary + share, localStorage resume/lock, streak | PRD §10 criteria 1–4, 6 (tap/keyboard), checked on phone width in Playwright |
-| 3 | Practice: Category Focus, Hard, Marathon, Timed (20 s) | PRD §10 criteria 5, 7 |
+| 3 ✅ | Practice: Category Focus, Hard, Marathon, Timed (20 s) | PRD §10 criteria 5, 7 |
 | 4 ✅ | Drag-and-drop (done early, 2026-12-24, §8) | Works on touch and mouse |
 | 5 | games-api: `numbercrunch` validator in `src/answers.ts` + route, `<genwise-auth>` with streak chip, `saveAttempt` on finish (answers: puzzle id, submitted number, correct, ms) | Signed-in play saves; guests send nothing |
 | 6 | Deploy: Vercel project, `numbercrunch.genwise.in` (needs a TXT + CNAME from GenWise), link from games.genwise.in hub | Ram's call; outward-facing |
@@ -133,3 +133,13 @@ Filling slots left to right was too restrictive. Now (Un-Factor keeps tap-tap or
 - **Keyboard** still fills the first empty slot. A 0 in the first slot is refused however it gets there.
 - Logic is pure in `engine/board.ts` (`selectTile`, `tapSlot`, `dropTile`, `moveSlot`, `clearSlot`, `placeDigit`).
 - Checked in Playwright with mouse drags and real touch events (CDP `Input.dispatchTouchEvent`) on a phone-sized touch context: the page doesn't scroll during a drag. Chrome drops a tap that lands within ~80 ms of a touch drag ending (no `click` fires; 400 ms is fine): browser behaviour, not a game bug, and faster than a person can tap.
+
+## 9. Practice Mode as built (phase 3, 2026-12-24)
+
+- `/practice`, reached from the Daily/Practice tabs in the top bar (any time) or the daily summary. Leaving the page abandons the run; the Daily game is untouched.
+- Options (remembered in localStorage): Category Focus (All or one), Set of 8 or Marathon, Hard Mode, Timed. They combine freely, e.g. a Hard Timed SquareDance marathon.
+- Difficulty by round: the daily ramp E E M M M H H H (Marathon stays Hard after round 6); Hard Mode is M M M then Hard, with a cap of 2 answers. No focus = the daily 3/3/2 mix (Set) or that mix's odds per round (Marathon). A run avoids repeating a puzzle.
+- Timed: 20 s a round, ring next to Quit; at 0 the round locks as a miss ("Time's up", all answers, the Rule Card text as the tip). Answering stops the clock.
+- Stats (localStorage, separate from the daily streak): rounds, accuracy, best marathon (normal and Hard kept apart). The summary compares with the best from before the run, so a tie isn't a "new best".
+- Shared code: `stores/round.ts` (`createRound`: arranging, guards, submit, expire) and `components/RoundPlay.vue` (the play screen, drag, keyboard) serve both modes. Engine: `practicePuzzle` / `practiceSet` / `practiceDifficulty` in `generator.ts`; practice is random (`Math.random` seed), the daily stays date-seeded.
+- Checked in Playwright at 390 and 360 px: a focused set, a Hard Timed marathon with a real 20 s time-out, switching back to an in-progress daily. The top bar stacks the tabs under the title so stats fit at 360 px.

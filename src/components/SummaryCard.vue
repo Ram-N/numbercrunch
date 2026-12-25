@@ -26,7 +26,7 @@
 
     <div class="flex flex-col gap-2">
       <Button size="lg" @click="emit('share')">Share result</Button>
-      <Button size="lg" variant="outline" disabled>Practice Mode (coming soon)</Button>
+      <Button size="lg" variant="outline" as-child><RouterLink to="/practice">Practice Mode</RouterLink></Button>
     </div>
 
     <ol class="space-y-1 text-left text-sm">
@@ -43,7 +43,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import { Button } from '@/components/ui/button'
+import { formatTime } from '@/utils/formatTime'
 
 const props = defineProps<{
   date: string
@@ -57,8 +59,5 @@ const props = defineProps<{
 const emit = defineEmits<{ share: [] }>()
 
 const grid = computed(() => props.rounds.map((r) => (r.correct ? '🟩' : '🟥')).join(''))
-const time = computed(() => {
-  const s = Math.round(props.elapsedMs / 1000)
-  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`
-})
+const time = computed(() => formatTime(props.elapsedMs))
 </script>
