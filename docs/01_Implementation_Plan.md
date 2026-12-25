@@ -150,3 +150,11 @@ Filling slots left to right was too restrictive. Now (Un-Factor keeps tap-tap or
 - **NumberCrunch:** `auth.js` in `index.html`; `<genwise-auth game="NumberCrunch" stats="numbercrunch" welcome>` in the top bar (name hidden below 400 px). `services/gamesApi.ts` builds the answers; the daily store saves on the last round and re-sends when a finished game is reloaded (games-api keeps the first). Guests and Practice send nothing.
 - **Tested** end to end against a local Worker (`wrangler dev`) with a throwaway user and session (recipe in notes-dev `item-difficulty.md`): the save, the 🔥 chip going 0 → 1, the re-send answered `already_recorded`, the progress calendar's gold ring. Test user deleted afterwards.
 - **games-api deployed 2026-12-25.** Saving works once the game is served from a `*.genwise.in` address (phase 6); until then the game shows Sign in, and saving quietly does nothing.
+
+## 11. Deployment (phase 6, started 2026-12-25)
+
+- Vercel project `numbercrunch` (team ram-ns-projects), connected to `Ram-N/numbercrunch`: every push to `main` deploys. Live at https://numbercrunch-coral.vercel.app (sign-in doesn't work there: it needs a `*.genwise.in` address).
+- Domain `numbercrunch.genwise.in` added to the project (Vercel API, since genwise.in isn't in Ram's account); waiting for GenWise to add, in genwise.in's Cloudflare DNS:
+  - TXT `_vercel.genwise.in` = `vc-domain-verify=numbercrunch.genwise.in,5d00820cb0d9065e8ce3` (one more value beside the nine existing ones)
+  - CNAME `numbercrunch` → `61ff9e019626a50c.vercel-dns-017.com`, DNS only (grey cloud)
+- Then: a link from the games.genwise.in hub (GenWise).

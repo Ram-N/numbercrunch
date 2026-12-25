@@ -44,3 +44,6 @@ __screenshots__/
 
 # Windows download markers (WSL copies of files from Windows)
 *:Zone.Identifier
+
+# Env files (the Vercel CLI writes its token to .env.local)
+.env*
