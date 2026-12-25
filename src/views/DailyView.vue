@@ -1,7 +1,7 @@
 <template>
   <div class="mx-auto flex min-h-dvh max-w-md flex-col">
     <TopBar>
-      <template v-if="store.puzzles.length">
+      <template v-if="store.puzzles.length && !splash">
         <StatBox label="Round">{{ Math.min(store.current + 1, store.puzzles.length) }} / {{ store.puzzles.length }}</StatBox>
         <StatBox label="Score"><NumberFlow :value="store.score" /> / {{ store.answered }}</StatBox>
       </template>
@@ -9,6 +9,21 @@
 
     <main class="flex flex-1 flex-col gap-6 px-4 py-6">
       <p v-if="store.phase === 'loading'" class="m-auto text-muted-foreground">Crunching today's numbers…</p>
+
+      <!-- Splash before a fresh daily set, so every GenWise game opens the same way -->
+      <section v-else-if="splash" class="m-auto w-full space-y-6 text-center">
+        <div>
+          <p class="mb-2 text-xs tracking-widest text-muted-foreground uppercase">Daily Challenge</p>
+          <h1 class="text-4xl font-black tracking-tight">NumberCrunch</h1>
+          <p class="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
+            Five puzzles. One shot each. Arrange the digits into primes, multiples and perfect squares.
+          </p>
+        </div>
+        <DailyPuzzleButton @click="begin" />
+        <RouterLink to="/practice" class="block text-sm text-muted-foreground hover:text-foreground">
+          Or practice
+        </RouterLink>
+      </section>
 
       <SummaryCard
         v-else-if="store.phase === 'complete'"
@@ -33,8 +48,10 @@
 
 <script setup lang="ts">
 import NumberFlow from '@number-flow/vue'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
+import DailyPuzzleButton from '@/components/DailyPuzzleButton.vue'
 import RoundPlay from '@/components/RoundPlay.vue'
 import StatBox from '@/components/StatBox.vue'
 import SummaryCard from '@/components/SummaryCard.vue'
@@ -44,6 +61,15 @@ import { shareResult } from '@/services/sharing'
 import { useDailyStore } from '@/stores/daily'
 
 const store = useDailyStore()
+
+// Shown only before the first answer; a game in progress or finished skips it
+const started = ref(false)
+const splash = computed(() => !started.value && store.phase === 'playing' && store.answered === 0)
+
+function begin() {
+  started.value = true
+  store.start() // the round's clock starts now, not while the splash was up
+}
 
 const summaryRounds = computed(() =>
   store.puzzles.map((p, i) => {
