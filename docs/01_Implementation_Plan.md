@@ -1,6 +1,6 @@
 # NumberCrunch: Implementation Plan
 
-Companion to `00_PRD.md`. Status: approved 2026-12-23. Phases 0–5 done (0–2 on 2026-12-23, 3–5 on 2026-12-24; phase 5's games-api change is not deployed yet).
+Companion to `00_PRD.md`. Status: approved 2026-12-23. Phases 0–5 done (0–2 on 2026-12-23, 3–5 on 2026-12-24; phase 5's games-api change deployed 2026-12-25).
 
 ## 1. Shape: follow DateGolf
 
@@ -149,4 +149,4 @@ Filling slots left to right was too restrictive. Now (Un-Factor keeps tap-tap or
 - **games-api** (`Ram-N/games-api`, commit "feat: record NumberCrunch answers"): `src/numbercrunch.ts` parses each round and works out correctness itself (digits from the tiles, no leading 0, Un-Factor one swap, then prime / remainder / square). Registered on the shared answers router as `/numbercrunch/{attempts,stats,history}`; rows go to `game_attempts` (score/8) and `game_answers` (`item_id` = puzzle id, `score` 1/0, `detail` = category, variant, divisor, remainder, tiles, length, submitted, rule_card, ms). No migration needed.
 - **NumberCrunch:** `auth.js` in `index.html`; `<genwise-auth game="NumberCrunch" stats="numbercrunch" welcome>` in the top bar (name hidden below 400 px). `services/gamesApi.ts` builds the answers; the daily store saves on the last round and re-sends when a finished game is reloaded (games-api keeps the first). Guests and Practice send nothing.
 - **Tested** end to end against a local Worker (`wrangler dev`) with a throwaway user and session (recipe in notes-dev `item-difficulty.md`): the save, the 🔥 chip going 0 → 1, the re-send answered `already_recorded`, the progress calendar's gold ring. Test user deleted afterwards.
-- **Live only after** `npm run deploy` in games-api (Ram's go-ahead) and the game being served from a `*.genwise.in` address (phase 6). Until then the game shows Sign in, and saving quietly does nothing.
+- **games-api deployed 2026-12-25.** Saving works once the game is served from a `*.genwise.in` address (phase 6); until then the game shows Sign in, and saving quietly does nothing.
