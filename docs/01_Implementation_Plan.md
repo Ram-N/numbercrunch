@@ -103,7 +103,7 @@ Numbers stay ≤ 99,999, so plain `number` is integer-safe; `Math.isqrt` doesn't
 | 3 ✅ | Practice: Category Focus, Hard, Marathon, Timed (20 s) | PRD §10 criteria 5, 7 |
 | 4 ✅ | Drag-and-drop (done early, 2026-12-24, §8) | Works on touch and mouse |
 | 5 ✅ | games-api: `numbercrunch` validator in `src/answers.ts` + route, `<genwise-auth>` with streak chip, `saveAttempt` on finish (answers: puzzle id, submitted number, correct, ms) | Signed-in play saves; guests send nothing |
-| 6 | Deploy: Vercel project, `numbercrunch.genwise.in` (needs a TXT + CNAME from GenWise), link from games.genwise.in hub | Ram's call; outward-facing |
+| 6 ✅ | Deploy: Vercel project, `numbercrunch.genwise.in` (needs a TXT + CNAME from GenWise), link from games.genwise.in hub | Ram's call; outward-facing |
 | Later | PRD §5.4 categories; "Math" as a third Elo subject in the item-difficulty plan | |
 
 
@@ -157,4 +157,5 @@ Filling slots left to right was too restrictive. Now (Un-Factor keeps tap-tap or
 - Domain `numbercrunch.genwise.in` added to the project (Vercel API, since genwise.in isn't in Ram's account); waiting for GenWise to add, in genwise.in's Cloudflare DNS:
   - TXT `_vercel.genwise.in` = `vc-domain-verify=numbercrunch.genwise.in,5d00820cb0d9065e8ce3` (one more value beside the nine existing ones)
   - CNAME `numbercrunch` → `61ff9e019626a50c.vercel-dns-017.com`, DNS only (grey cloud)
-- Then: a link from the games.genwise.in hub (GenWise).
+- GenWise added both records 2026-12-25; the domain verified through the Vercel API (`POST /v9/projects/numbercrunch/domains/numbercrunch.genwise.in/verify`), the Let's Encrypt certificate followed within seconds. **Live at https://numbercrunch.genwise.in** (http redirects to https); `auth.js` and `/me` answer from this origin.
+- Then: a card in a new Math Bar on games.genwise.in (GenWise adds it once the site loads; blurb sent).
