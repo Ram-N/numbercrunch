@@ -2,12 +2,16 @@ import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import {
   boardDigits,
+  clearSlot,
+  dropTile,
+  moveSlot,
   newBoard,
   placeDigit,
-  placeTile,
   removeLast,
+  selectTile,
   tapSlot,
   type Board,
+  type MoveError,
   type MoveResult,
 } from '@/engine/board'
 import { CATEGORIES } from '@/engine/categories'
@@ -24,15 +28,17 @@ import {
   type PlayerStats,
   type RoundRecord,
 } from '@/services/persistence'
+import type { DragSource, DropTarget } from '@/composables/useTileDrag'
 
 export type Phase = 'loading' | 'playing' | 'revealed' | 'complete'
 
-const NUDGES: Record<GuardError | 'full', (p: Puzzle) => string> = {
+const NUDGES: Record<GuardError | MoveError, (p: Puzzle) => string> = {
   incomplete: (p) => `Place all ${p.length} digits first`,
   'leading-zero': () => 'Cannot start with 0',
   'not-from-pool': () => 'Use the tiles in the tray',
   'not-one-swap': () => 'Swap exactly two tiles',
-  full: () => 'All slots are full: tap a placed tile to take it back',
+  full: () => 'All slots are full: tap a placed tile to send it back',
+  'pick-tile': () => 'Pick a tile first, then tap a slot',
 }
 
 export const useDailyStore = defineStore('daily', () => {
@@ -40,7 +46,7 @@ export const useDailyStore = defineStore('daily', () => {
   const puzzles = shallowRef<Puzzle[]>([])
   const results = ref<(RoundRecord | null)[]>([])
   const current = ref(0)
-  const board = ref<Board>({ slots: [], selected: null })
+  const board = ref<Board>({ slots: [], selected: null, selectedTile: null })
   /** Bumped on every refusal so the same message re-triggers the shake. */
   const nudge = ref<{ text: string; at?: number; id: number } | null>(null)
   const stats = ref<PlayerStats>(loadStats())
@@ -124,7 +130,17 @@ export const useDailyStore = defineStore('daily', () => {
   const playing = () => phase.value === 'playing' && puzzle.value !== null
 
   function tapTile(tile: number) {
-    if (playing()) apply(placeTile(puzzle.value!, board.value, tile))
+    if (!playing()) return
+    board.value = selectTile(puzzle.value!, board.value, tile)
+    nudge.value = null
+  }
+  /** Drag end: tray tile → slot, slot → slot (move or swap), slot → tray (send back). */
+  function drop(source: DragSource, target: DropTarget) {
+    if (!playing() || !target) return
+    const p = puzzle.value!
+    if (source.kind === 'tile' && target.kind === 'slot') apply(dropTile(p, board.value, source.index, target.index))
+    else if (source.kind === 'slot' && target.kind === 'slot') apply(moveSlot(p, board.value, source.index, target.index))
+    else if (source.kind === 'slot' && target.kind === 'tray') board.value = clearSlot(p, board.value, source.index)
   }
   function tapSlotAt(slot: number) {
     if (playing()) apply(tapSlot(puzzle.value!, board.value, slot))
@@ -195,6 +211,7 @@ export const useDailyStore = defineStore('daily', () => {
     init,
     tapTile,
     tapSlotAt,
+    drop,
     typeDigit,
     backspace,
     reset,

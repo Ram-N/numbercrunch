@@ -101,7 +101,7 @@ Numbers stay ≤ 99,999, so plain `number` is integer-safe; `Math.isqrt` doesn't
 | 1 ✅ | Engine (§3) with tests: validators vs brute force, catalogue counts per config, cap enforcement, Un-Factor one-swap rule, date determinism snapshot | Every config has puzzles; same date → same 8 puzzles |
 | 2 ✅ | Daily UI: tap + keyboard, guardrails, feedback panel (diagnostic, all answers, tip), summary + share, localStorage resume/lock, streak | PRD §10 criteria 1–4, 6 (tap/keyboard), checked on phone width in Playwright |
 | 3 | Practice: Category Focus, Hard, Marathon, Timed (20 s) | PRD §10 criteria 5, 7 |
-| 4 | Drag-and-drop | Works on touch and mouse |
+| 4 ✅ | Drag-and-drop (done early, 2026-12-24, §8) | Works on touch and mouse |
 | 5 | games-api: `numbercrunch` validator in `src/answers.ts` + route, `<genwise-auth>` with streak chip, `saveAttempt` on finish (answers: puzzle id, submitted number, correct, ms) | Signed-in play saves; guests send nothing |
 | 6 | Deploy: Vercel project, `numbercrunch.genwise.in` (needs a TXT + CNAME from GenWise), link from games.genwise.in hub | Ram's call; outward-facing |
 | Later | PRD §5.4 categories; "Math" as a third Elo subject in the item-difficulty plan | |
@@ -123,3 +123,13 @@ Ram found Hard rounds too hard (a 5-digit multiple of 19 in particular). Changes
 4. **Answer count** on the challenge card ("2 valid answers").
 
 The pinned-dates snapshot was updated for this. Saved games keep their puzzles, so a game in progress didn't change.
+
+## 8. Free placement and drag (Ram, 2026-12-24)
+
+Filling slots left to right was too restrictive. Now (Un-Factor keeps tap-tap or drag to swap):
+
+- **Tap a tile, then any slot:** the tile goes there; a tile already in that slot goes back to the tray. Tap a filled slot with nothing picked to send its tile back (undo). Tap the picked tile again to drop the pick.
+- **Drag** (mouse and touch, pointer events in `composables/useTileDrag.ts`; HTML5 drag-and-drop doesn't fire on phones): tray tile → slot, slot → slot (move, or swap with a filled one), slot → tray (send back). Drop targets are `data-drop="slot:N"` / `data-drop="tray"`; a press becomes a drag after 6 px, and the click that follows a drag is ignored.
+- **Keyboard** still fills the first empty slot. A 0 in the first slot is refused however it gets there.
+- Logic is pure in `engine/board.ts` (`selectTile`, `tapSlot`, `dropTile`, `moveSlot`, `clearSlot`, `placeDigit`).
+- Checked in Playwright with mouse drags and real touch events (CDP `Input.dispatchTouchEvent`) on a phone-sized touch context: the page doesn't scroll during a drag. Chrome drops a tap that lands within ~80 ms of a touch drag ending (no `click` fires; 400 ms is fine): browser behaviour, not a game bug, and faster than a person can tap.

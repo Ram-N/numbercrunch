@@ -1,78 +1,126 @@
 import { describe, expect, it } from 'vitest'
 import {
   boardDigits,
+  clearSlot,
+  dropTile,
   isComplete,
+  moveSlot,
   newBoard,
   placeDigit,
-  placeTile,
   removeLast,
+  selectTile,
   tapSlot,
 } from '../board'
 import type { Puzzle } from '../types'
 
 const standard: Puzzle = {
-  id: 't',
-  category: 'prime',
-  variant: 'standard',
-  difficulty: 'easy',
-  params: {},
-  tiles: [0, 3, 1, 7],
-  length: 3,
-  validSolutions: [],
+  id: 't', category: 'prime', variant: 'standard', difficulty: 'easy', params: {},
+  tiles: [0, 3, 1, 7], length: 3, validSolutions: [],
 }
 const unfactor: Puzzle = { ...standard, variant: 'unfactor', tiles: [1, 0, 4, 7], length: 4 }
 
-describe('board', () => {
-  it('places tiles left to right and refuses a leading 0', () => {
-    let b = newBoard(standard)
-    const r = placeTile(standard, b, 0)
-    expect(r.error).toBe('leading-zero')
-    expect(r.at).toBe(0)
-    b = placeTile(standard, b, 2).board
-    b = placeTile(standard, b, 0).board
-    b = placeTile(standard, b, 1).board
-    expect(boardDigits(standard, b)).toEqual([1, 0, 3])
-    expect(isComplete(b)).toBe(true)
-    expect(placeTile(standard, b, 3).error).toBe('full')
+describe('board: tap a tile, then any slot', () => {
+  it('places in the slot tapped, in any order', () => {
+    let b = selectTile(standard, newBoard(standard), 3) // 7
+    b = tapSlot(standard, b, 2).board
+    expect(b.slots).toEqual([null, null, 3])
+    expect(b.selectedTile).toBeNull()
+    b = tapSlot(standard, selectTile(standard, b, 2), 0).board // 1
+    expect(b.slots).toEqual([2, null, 3])
   })
 
-  it('ignores a tile already placed', () => {
-    const b = placeTile(standard, newBoard(standard), 1).board
-    expect(placeTile(standard, b, 1).board).toBe(b)
-  })
-
-  it('swaps, moves, takes back', () => {
-    let b = newBoard(standard)
-    for (const t of [2, 0, 1]) b = placeTile(standard, b, t).board // 1 0 3
+  it('tapping a filled slot sends its tile back', () => {
+    let b = tapSlot(standard, selectTile(standard, newBoard(standard), 1), 1).board
     b = tapSlot(standard, b, 1).board
-    b = tapSlot(standard, b, 2).board
-    expect(boardDigits(standard, b)).toEqual([1, 3, 0])
-    expect(tapSlot(standard, tapSlot(standard, b, 0).board, 2).error).toBe('leading-zero')
-    b = tapSlot(standard, b, 2).board
-    b = tapSlot(standard, b, 2).board
-    expect(b.slots).toEqual([2, 1, null])
-    b = tapSlot(standard, b, 0).board
-    b = tapSlot(standard, b, 2).board // move into the empty slot
-    expect(b.slots).toEqual([null, 1, 2])
+    expect(b.slots).toEqual([null, null, null])
   })
 
-  it('backspace and keyboard digits', () => {
+  it('a picked tile replaces the one in the slot', () => {
+    let b = dropTile(standard, newBoard(standard), 1, 1).board
+    b = tapSlot(standard, selectTile(standard, b, 3), 1).board
+    expect(b.slots).toEqual([null, 3, null])
+  })
+
+  it('tapping an empty slot with nothing picked asks for a tile', () => {
+    const r = tapSlot(standard, newBoard(standard), 0)
+    expect(r.error).toBe('pick-tile')
+  })
+
+  it('tapping the picked tile again drops the pick; used tiles cannot be picked', () => {
+    let b = selectTile(standard, newBoard(standard), 1)
+    expect(selectTile(standard, b, 1).selectedTile).toBeNull()
+    b = tapSlot(standard, b, 0).board
+    expect(selectTile(standard, b, 1)).toBe(b)
+  })
+
+  it('refuses a 0 in the first slot and keeps the pick', () => {
+    const b = selectTile(standard, newBoard(standard), 0)
+    const r = tapSlot(standard, b, 0)
+    expect(r).toMatchObject({ error: 'leading-zero', at: 0 })
+    expect(r.board.selectedTile).toBe(0)
+    expect(tapSlot(standard, b, 1).board.slots).toEqual([null, 0, null])
+  })
+})
+
+describe('board: drag', () => {
+  it('drops a tray tile on any slot', () => {
+    const b = dropTile(standard, newBoard(standard), 3, 1).board
+    expect(b.slots).toEqual([null, 3, null])
+    expect(dropTile(standard, newBoard(standard), 0, 0).error).toBe('leading-zero')
+  })
+
+  it('moves to an empty slot, swaps with a filled one', () => {
+    let b = dropTile(standard, newBoard(standard), 2, 0).board // 1 _ _
+    b = dropTile(standard, b, 1, 1).board // 1 3 _
+    b = moveSlot(standard, b, 0, 2).board
+    expect(b.slots).toEqual([null, 1, 2])
+    b = moveSlot(standard, b, 1, 2).board
+    expect(b.slots).toEqual([null, 2, 1])
+  })
+
+  it('refuses a move that puts 0 first', () => {
+    const b = dropTile(standard, dropTile(standard, newBoard(standard), 2, 0).board, 0, 1).board // 1 0 _
+    expect(moveSlot(standard, b, 1, 0).error).toBe('leading-zero')
+  })
+
+  it('dragging back to the tray clears the slot', () => {
+    const b = dropTile(standard, newBoard(standard), 2, 1).board
+    expect(clearSlot(standard, b, 1).slots).toEqual([null, null, null])
+  })
+})
+
+describe('board: keyboard', () => {
+  it('typed digits fill left to right; Backspace takes back the last', () => {
     let b = placeDigit(standard, newBoard(standard), 7).board
     b = placeDigit(standard, b, 9).board // not in the pool
-    b = placeDigit(standard, b, 1).board
-    expect(boardDigits(standard, b)).toEqual([7, 1])
+    b = placeDigit(standard, b, 0).board
+    expect(boardDigits(standard, b)).toEqual([7, 0])
+    expect(placeDigit(standard, newBoard(standard), 0).error).toBe('leading-zero')
     expect(boardDigits(standard, removeLast(standard, b))).toEqual([7])
+    b = placeDigit(standard, b, 1).board
+    expect(isComplete(b)).toBe(true)
+    expect(placeDigit(standard, b, 3).error).toBe('full')
   })
 
-  it('Un-Factor starts full and only swaps', () => {
+  it('fills the first gap when slots were filled out of order', () => {
+    const b = dropTile(standard, newBoard(standard), 3, 0).board
+    expect(placeDigit(standard, dropTile(standard, b, 1, 2).board, 1).board.slots).toEqual([3, 2, 1])
+  })
+})
+
+describe('board: Un-Factor', () => {
+  it('starts full and only swaps, by tap or drag', () => {
     let b = newBoard(unfactor)
     expect(boardDigits(unfactor, b)).toEqual([1, 0, 4, 7])
     b = tapSlot(unfactor, b, 2).board
     b = tapSlot(unfactor, b, 2).board
     expect(b.slots).toEqual([0, 1, 2, 3])
     expect(removeLast(unfactor, b)).toBe(b)
+    expect(clearSlot(unfactor, b, 0)).toBe(b)
+    expect(selectTile(unfactor, b, 0)).toBe(b)
     expect(tapSlot(unfactor, tapSlot(unfactor, b, 0).board, 1).error).toBe('leading-zero')
     b = tapSlot(unfactor, tapSlot(unfactor, b, 2).board, 3).board
     expect(boardDigits(unfactor, b)).toEqual([1, 0, 7, 4])
+    expect(boardDigits(unfactor, moveSlot(unfactor, b, 3, 0).board)).toEqual([4, 0, 7, 1])
   })
 })

@@ -4,12 +4,14 @@ import type { Puzzle } from './types'
 export interface Board {
   /** Tile index per slot, or null when empty. */
   slots: (number | null)[]
-  /** Slot picked for a swap or move. */
+  /** Un-Factor: slot picked for a swap. */
   selected: number | null
+  /** Tray tile picked, waiting for a slot tap. */
+  selectedTile: number | null
 }
 
 /** Refusals while arranging; none of them costs the attempt. */
-export type MoveError = 'leading-zero' | 'full'
+export type MoveError = 'leading-zero' | 'full' | 'pick-tile'
 
 export interface MoveResult {
   board: Board
@@ -24,7 +26,7 @@ export function newBoard(puzzle: Puzzle): Board {
     puzzle.variant === 'unfactor'
       ? puzzle.tiles.map((_, i) => i)
       : Array.from({ length: puzzle.length }, () => null)
-  return { slots, selected: null }
+  return { slots, selected: null, selectedTile: null }
 }
 
 export function boardDigits(puzzle: Puzzle, board: Board): number[] {
@@ -42,54 +44,67 @@ export function usedTiles(board: Board): Set<number> {
 const zeroFirst = (puzzle: Puzzle, slots: (number | null)[]) =>
   slots[0] !== null && slots[0] !== undefined && puzzle.tiles[slots[0]] === 0
 
-/** Tap a pool tile: it goes to the first empty slot. */
-export function placeTile(puzzle: Puzzle, board: Board, tile: number): MoveResult {
-  if (usedTiles(board).has(tile)) return { board }
-  const at = board.slots.indexOf(null)
-  if (at < 0) return { board, error: 'full' }
+const settled = (slots: (number | null)[]): Board => ({ slots, selected: null, selectedTile: null })
+
+/** Put a tray tile in a slot; a tile already there goes back to the tray. */
+export function dropTile(puzzle: Puzzle, board: Board, tile: number, slot: number): MoveResult {
+  if (puzzle.variant === 'unfactor' || usedTiles(board).has(tile)) return { board }
   const slots = [...board.slots]
-  slots[at] = tile
-  if (zeroFirst(puzzle, slots)) return { board, error: 'leading-zero', at }
-  return { board: { slots, selected: null } }
+  slots[slot] = tile
+  if (zeroFirst(puzzle, slots)) return { board, error: 'leading-zero', at: slot }
+  return { board: settled(slots) }
 }
 
-/** Tap a slot: select it; tap another to swap (or move into an empty one); tap again to take it back. */
-export function tapSlot(puzzle: Puzzle, board: Board, slot: number): MoveResult {
-  const sel = board.selected
-  if (sel === null) {
-    if (board.slots[slot] === null) return { board }
-    return { board: { ...board, selected: slot } }
-  }
-  if (sel === slot) {
-    // Un-Factor tiles never leave the slots
-    if (puzzle.variant === 'unfactor') return { board: { ...board, selected: null } }
-    const slots = [...board.slots]
-    slots[slot] = null
-    return { board: { slots, selected: null } }
-  }
+/** Move a placed tile to another slot, swapping with any tile there. */
+export function moveSlot(puzzle: Puzzle, board: Board, from: number, to: number): MoveResult {
+  if (from === to || board.slots[from] === null) return { board: { ...board, selected: null } }
   const slots = [...board.slots]
-  ;[slots[sel], slots[slot]] = [slots[slot]!, slots[sel]!]
-  if (zeroFirst(puzzle, slots))
-    return { board: { ...board, selected: null }, error: 'leading-zero', at: 0 }
-  return { board: { slots, selected: null } }
+  ;[slots[from], slots[to]] = [slots[to]!, slots[from]!]
+  if (zeroFirst(puzzle, slots)) return { board: { ...board, selected: null }, error: 'leading-zero', at: 0 }
+  return { board: settled(slots) }
 }
 
-/** Backspace: take back the last filled slot (not in Un-Factor). */
-export function removeLast(puzzle: Puzzle, board: Board): Board {
+/** Send a placed tile back to the tray (not in Un-Factor: its tiles never leave the slots). */
+export function clearSlot(puzzle: Puzzle, board: Board, slot: number): Board {
   if (puzzle.variant === 'unfactor') return board
   const slots = [...board.slots]
-  for (let i = slots.length - 1; i >= 0; i--)
-    if (slots[i] !== null) {
-      slots[i] = null
-      break
-    }
-  return { slots, selected: null }
+  slots[slot] = null
+  return settled(slots)
 }
 
-/** Keyboard digit: place the first unused tile showing it. */
+/** Tap a tray tile: pick it (tap again to drop the pick). */
+export function selectTile(puzzle: Puzzle, board: Board, tile: number): Board {
+  if (puzzle.variant === 'unfactor' || usedTiles(board).has(tile)) return board
+  return { ...board, selected: null, selectedTile: board.selectedTile === tile ? null : tile }
+}
+
+/**
+ * Tap a slot. With a tile picked: it goes here. Otherwise a filled slot sends its tile back.
+ * Un-Factor: tap one slot, then another, to swap them.
+ */
+export function tapSlot(puzzle: Puzzle, board: Board, slot: number): MoveResult {
+  if (puzzle.variant === 'unfactor') {
+    const sel = board.selected
+    if (sel === null) return { board: { ...board, selected: slot } }
+    return moveSlot(puzzle, board, sel, slot)
+  }
+  if (board.selectedTile !== null) return dropTile(puzzle, board, board.selectedTile, slot)
+  if (board.slots[slot] !== null) return { board: clearSlot(puzzle, board, slot) }
+  return { board, error: 'pick-tile', at: slot }
+}
+
+/** Keyboard digit: the first unused tile showing it goes to the first empty slot. */
 export function placeDigit(puzzle: Puzzle, board: Board, digit: number): MoveResult {
   const used = usedTiles(board)
   const tile = puzzle.tiles.findIndex((d, i) => d === digit && !used.has(i))
   if (tile < 0 || puzzle.variant === 'unfactor') return { board }
-  return placeTile(puzzle, board, tile)
+  const at = board.slots.indexOf(null)
+  if (at < 0) return { board, error: 'full' }
+  return dropTile(puzzle, board, tile, at)
+}
+
+/** Backspace: take back the last filled slot (not in Un-Factor). */
+export function removeLast(puzzle: Puzzle, board: Board): Board {
+  const last = board.slots.map((t) => t !== null).lastIndexOf(true)
+  return last < 0 ? board : clearSlot(puzzle, board, last)
 }

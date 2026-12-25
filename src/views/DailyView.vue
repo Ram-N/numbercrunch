@@ -30,15 +30,28 @@
           :digits="slotDigits"
           :selected="store.board.selected"
           :state="store.phase === 'playing' ? 'playing' : store.result?.isValid ? 'correct' : 'wrong'"
+          :targeting="store.board.selectedTile !== null"
+          :lifted="lifted('slot')"
+          :hover="drag.hover.value?.kind === 'slot' ? drag.hover.value.index : null"
           :shake="store.nudge"
-          @tap="store.tapSlotAt"
+          @tap="(i) => drag.wasDrag() || store.tapSlotAt(i)"
+          @press="(e, i) => drag.onPointerDown(e, { kind: 'slot', index: i, digit: slotDigits[i]! })"
         />
 
         <template v-if="store.phase === 'playing'">
           <p class="-mt-3 h-5 text-center text-sm" :class="store.nudge ? 'text-wrong' : 'text-muted-foreground'">
             {{ store.nudge?.text ?? hint }}
           </p>
-          <DigitTray v-if="store.puzzle.variant !== 'unfactor'" :tiles="store.puzzle.tiles" :used="used" @tap="store.tapTile" />
+          <DigitTray
+            v-if="store.puzzle.variant !== 'unfactor'"
+            :tiles="store.puzzle.tiles"
+            :used="used"
+            :selected="store.board.selectedTile"
+            :hover="drag.hover.value?.kind === 'tray'"
+            :lifted="lifted('tile')"
+            @tap="(i) => drag.wasDrag() || store.tapTile(i)"
+            @press="(e, i) => drag.onPointerDown(e, { kind: 'tile', index: i, digit: store.puzzle!.tiles[i]! })"
+          />
           <RuleCard :text="ruleText" :open="store.ruleOpen" @toggle="store.toggleRule" />
           <div class="mt-auto grid grid-cols-2 gap-2">
             <Button variant="outline" size="lg" @click="store.reset">Reset</Button>
@@ -55,6 +68,16 @@
         />
       </template>
     </main>
+
+    <!-- The tile under the finger while dragging -->
+    <div
+      v-if="drag.ghost.value"
+      class="pointer-events-none fixed z-50 flex size-14 -translate-x-1/2 -translate-y-1/2 scale-110 items-center justify-center rounded-xl border-2 border-primary bg-secondary font-mono text-3xl font-bold shadow-xl shadow-black/50 sm:size-16"
+      :style="{ left: `${drag.ghost.value.x}px`, top: `${drag.ghost.value.y}px` }"
+      aria-hidden="true"
+    >
+      {{ drag.ghost.value.source.digit }}
+    </div>
   </div>
 </template>
 
@@ -71,10 +94,14 @@ import TopBar from '@/components/TopBar.vue'
 import { Button } from '@/components/ui/button'
 import { boardDigits, usedTiles } from '@/engine/board'
 import { CATEGORIES } from '@/engine/categories'
+import { useTileDrag } from '@/composables/useTileDrag'
 import { shareResult } from '@/services/sharing'
 import { useDailyStore } from '@/stores/daily'
 
 const store = useDailyStore()
+const drag = useTileDrag(store.drop)
+/** Index of the tile or slot being dragged, to dim it. */
+const lifted = (kind: 'tile' | 'slot') => (drag.ghost.value?.source.kind === kind ? drag.ghost.value.source.index : null)
 
 const used = computed(() => usedTiles(store.board))
 
@@ -89,9 +116,11 @@ const slotDigits = computed(() => {
 const hint = computed(() => {
   const p = store.puzzle
   if (!p) return ''
-  if (p.variant === 'unfactor') return 'Tap two tiles to swap them. One swap only.'
+  if (p.variant === 'unfactor') return 'Tap or drag two tiles to swap them. One swap only.'
+  const tile = store.board.selectedTile
+  if (tile !== null) return `Now tap a slot for the ${p.tiles[tile]}`
   const placed = boardDigits(p, store.board).length
-  return placed === 0 ? 'Tap the tiles, or type the digits' : 'Tap a placed tile to move or remove it'
+  return placed === 0 ? 'Tap a tile, then a slot. Or drag it there.' : 'Tap a placed tile to send it back'
 })
 
 const ruleText = computed(() => {
