@@ -113,7 +113,12 @@ export function createRound(hooks: RoundHooks) {
     const digits = boardDigits(p, board.value)
     const guard = checkSubmission(p, digits)
     if (guard) return refuse(NUDGES[guard](p), guard === 'leading-zero' ? 0 : undefined)
-    hooks.onSubmit({ digits, correct: validate(p, digits).isValid, ms: Date.now() - startedAt, ruleCard: ruleSeen })
+    hooks.onSubmit({
+      digits,
+      correct: validate(p, digits).isValid,
+      ms: Date.now() - startedAt,
+      ruleCard: ruleSeen,
+    })
   }
 
   /** Time ran out: lock the round as a miss with whatever is on the board. */
@@ -130,8 +135,19 @@ export function createRound(hooks: RoundHooks) {
   }
 
   return {
-    board, nudge, ruleOpen,
-    start, tapTile, tapSlotAt, drop, typeDigit, backspace, reset, toggleRule, submit, expire,
+    board,
+    nudge,
+    ruleOpen,
+    start,
+    tapTile,
+    tapSlotAt,
+    drop,
+    typeDigit,
+    backspace,
+    reset,
+    toggleRule,
+    submit,
+    expire,
   }
 }
 

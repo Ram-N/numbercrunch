@@ -40,7 +40,8 @@ function answer(store: Store, right = true) {
   if (right) return target.forEach((d) => store.typeDigit(d))
   const used: number[] = []
   const pickWrong = (prefix: number[]): number[] | null => {
-    if (prefix.length === p.length) return p.validSolutions.includes(Number(prefix.join(''))) ? null : prefix
+    if (prefix.length === p.length)
+      return p.validSolutions.includes(Number(prefix.join(''))) ? null : prefix
     for (let i = 0; i < p.tiles.length; i++) {
       if (used.includes(i) || (prefix.length === 0 && p.tiles[i] === 0)) continue
       used.push(i)

@@ -13,6 +13,7 @@ import {
   type PlayerStats,
   type RoundRecord,
 } from '@/services/persistence'
+import { numbercrunchAnswers, saveAttempt } from '@/services/gamesApi'
 import { createRound, resultOf } from './round'
 
 export type Phase = 'loading' | 'playing' | 'revealed' | 'complete'
@@ -47,8 +48,10 @@ export const useDailyStore = defineStore('daily', () => {
       results.value = next
       // Saved before the feedback renders: a reload can't give a second attempt
       persist()
-      if (answered.value === puzzles.value.length)
+      if (answered.value === puzzles.value.length) {
         stats.value = recordCompletion(date.value, score.value, puzzles.value.length)
+        void saveAttempt(date.value, numbercrunchAnswers(puzzles.value, results.value))
+      }
     },
   })
 
@@ -59,6 +62,8 @@ export const useDailyStore = defineStore('daily', () => {
       puzzles.value = saved.puzzles
       results.value = saved.results
       current.value = saved.current
+      // A finished game re-sends (no-op if empty): covers a failed save or signing in after playing
+      void saveAttempt(date.value, numbercrunchAnswers(puzzles.value, results.value))
     } else {
       // Let the page paint before the generator runs (up to ~1 s on a slow phone)
       await new Promise((r) => setTimeout(r, 0))
@@ -88,10 +93,23 @@ export const useDailyStore = defineStore('daily', () => {
   }
 
   return {
-    date, puzzles, results, current, stats, phase, puzzle, record, result, score, answered,
-    elapsedMs, streak, breakdown,
+    date,
+    puzzles,
+    results,
+    current,
+    stats,
+    phase,
+    puzzle,
+    record,
+    result,
+    score,
+    answered,
+    elapsedMs,
+    streak,
+    breakdown,
     ...round,
-    init, next,
+    init,
+    next,
   }
 })
 

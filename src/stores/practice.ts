@@ -64,7 +64,11 @@ export const usePracticeStore = defineStore('practice', () => {
       const next = [...results.value]
       next[current.value] = rec
       results.value = next
-      stats.value = { ...stats.value, rounds: stats.value.rounds + 1, correct: stats.value.correct + (rec.correct ? 1 : 0) }
+      stats.value = {
+        ...stats.value,
+        rounds: stats.value.rounds + 1,
+        correct: stats.value.correct + (rec.correct ? 1 : 0),
+      }
       if (run.value?.marathon) {
         const key = run.value.hard ? 'bestMarathonHard' : 'bestMarathon'
         stats.value = { ...stats.value, [key]: Math.max(stats.value[key], score.value) }
@@ -80,7 +84,9 @@ export const usePracticeStore = defineStore('practice', () => {
     rand = mulberry32(Math.floor(Math.random() * 2 ** 32))
     seen = new Set()
     const opts = { category: run.value.category, hard: run.value.hard }
-    puzzles.value = run.value.marathon ? [practicePuzzle(opts, 0, rand, seen)] : practiceSet(opts, rand)
+    puzzles.value = run.value.marathon
+      ? [practicePuzzle(opts, 0, rand, seen)]
+      : practiceSet(opts, rand)
     results.value = puzzles.value.map(() => null)
     current.value = 0
     finished.value = false
@@ -134,9 +140,29 @@ export const usePracticeStore = defineStore('practice', () => {
   }
 
   return {
-    settings, stats, run, puzzles, results, current, timeLeftMs, phase, puzzle, record, result,
-    score, answered, elapsedMs, breakdown, streak, isLastRound, best, bestBefore,
+    settings,
+    stats,
+    run,
+    puzzles,
+    results,
+    current,
+    timeLeftMs,
+    phase,
+    puzzle,
+    record,
+    result,
+    score,
+    answered,
+    elapsedMs,
+    breakdown,
+    streak,
+    isLastRound,
+    best,
+    bestBefore,
     ...round,
-    start, next, quit, leave,
+    start,
+    next,
+    quit,
+    leave,
   }
 })

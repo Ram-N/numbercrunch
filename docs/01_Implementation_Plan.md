@@ -1,6 +1,6 @@
 # NumberCrunch: Implementation Plan
 
-Companion to `00_PRD.md`. Status: approved 2026-12-23. Phases 0–4 done (0–2 on 2026-12-23, 3–4 on 2026-12-24).
+Companion to `00_PRD.md`. Status: approved 2026-12-23. Phases 0–5 done (0–2 on 2026-12-23, 3–5 on 2026-12-24; phase 5's games-api change is not deployed yet).
 
 ## 1. Shape: follow DateGolf
 
@@ -102,7 +102,7 @@ Numbers stay ≤ 99,999, so plain `number` is integer-safe; `Math.isqrt` doesn't
 | 2 ✅ | Daily UI: tap + keyboard, guardrails, feedback panel (diagnostic, all answers, tip), summary + share, localStorage resume/lock, streak | PRD §10 criteria 1–4, 6 (tap/keyboard), checked on phone width in Playwright |
 | 3 ✅ | Practice: Category Focus, Hard, Marathon, Timed (20 s) | PRD §10 criteria 5, 7 |
 | 4 ✅ | Drag-and-drop (done early, 2026-12-24, §8) | Works on touch and mouse |
-| 5 | games-api: `numbercrunch` validator in `src/answers.ts` + route, `<genwise-auth>` with streak chip, `saveAttempt` on finish (answers: puzzle id, submitted number, correct, ms) | Signed-in play saves; guests send nothing |
+| 5 ✅ | games-api: `numbercrunch` validator in `src/answers.ts` + route, `<genwise-auth>` with streak chip, `saveAttempt` on finish (answers: puzzle id, submitted number, correct, ms) | Signed-in play saves; guests send nothing |
 | 6 | Deploy: Vercel project, `numbercrunch.genwise.in` (needs a TXT + CNAME from GenWise), link from games.genwise.in hub | Ram's call; outward-facing |
 | Later | PRD §5.4 categories; "Math" as a third Elo subject in the item-difficulty plan | |
 
@@ -143,3 +143,10 @@ Filling slots left to right was too restrictive. Now (Un-Factor keeps tap-tap or
 - Stats (localStorage, separate from the daily streak): rounds, accuracy, best marathon (normal and Hard kept apart). The summary compares with the best from before the run, so a tie isn't a "new best".
 - Shared code: `stores/round.ts` (`createRound`: arranging, guards, submit, expire) and `components/RoundPlay.vue` (the play screen, drag, keyboard) serve both modes. Engine: `practicePuzzle` / `practiceSet` / `practiceDifficulty` in `generator.ts`; practice is random (`Math.random` seed), the daily stays date-seeded.
 - Checked in Playwright at 390 and 360 px: a focused set, a Hard Timed marathon with a real 20 s time-out, switching back to an in-progress daily. The top bar stacks the tabs under the title so stats fit at 360 px.
+
+## 10. games-api as built (phase 5, 2026-12-24)
+
+- **games-api** (`Ram-N/games-api`, commit "feat: record NumberCrunch answers"): `src/numbercrunch.ts` parses each round and works out correctness itself (digits from the tiles, no leading 0, Un-Factor one swap, then prime / remainder / square). Registered on the shared answers router as `/numbercrunch/{attempts,stats,history}`; rows go to `game_attempts` (score/8) and `game_answers` (`item_id` = puzzle id, `score` 1/0, `detail` = category, variant, divisor, remainder, tiles, length, submitted, rule_card, ms). No migration needed.
+- **NumberCrunch:** `auth.js` in `index.html`; `<genwise-auth game="NumberCrunch" stats="numbercrunch" welcome>` in the top bar (name hidden below 400 px). `services/gamesApi.ts` builds the answers; the daily store saves on the last round and re-sends when a finished game is reloaded (games-api keeps the first). Guests and Practice send nothing.
+- **Tested** end to end against a local Worker (`wrangler dev`) with a throwaway user and session (recipe in notes-dev `item-difficulty.md`): the save, the 🔥 chip going 0 → 1, the re-send answered `already_recorded`, the progress calendar's gold ring. Test user deleted afterwards.
+- **Live only after** `npm run deploy` in games-api (Ram's go-ahead) and the game being served from a `*.genwise.in` address (phase 6). Until then the game shows Sign in, and saving quietly does nothing.

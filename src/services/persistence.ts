@@ -97,7 +97,10 @@ export function previousDay(date: string): string {
 }
 
 // ── Practice (never touches the daily streak) ────────────────────────────────
-const PRACTICE_KEYS = { STATS: 'numbercrunch_practice_stats', OPTIONS: 'numbercrunch_practice_options' } as const
+const PRACTICE_KEYS = {
+  STATS: 'numbercrunch_practice_stats',
+  OPTIONS: 'numbercrunch_practice_options',
+} as const
 
 export interface PracticeStats {
   rounds: number
@@ -113,8 +116,18 @@ export interface PracticeSettings {
   timed: boolean
 }
 
-const DEFAULT_PRACTICE_STATS: PracticeStats = { rounds: 0, correct: 0, bestMarathon: 0, bestMarathonHard: 0 }
-export const DEFAULT_PRACTICE_SETTINGS: PracticeSettings = { category: null, hard: false, marathon: false, timed: false }
+const DEFAULT_PRACTICE_STATS: PracticeStats = {
+  rounds: 0,
+  correct: 0,
+  bestMarathon: 0,
+  bestMarathonHard: 0,
+}
+export const DEFAULT_PRACTICE_SETTINGS: PracticeSettings = {
+  category: null,
+  hard: false,
+  marathon: false,
+  timed: false,
+}
 
 function readJson<T extends object>(key: string, fallback: T): T {
   try {
