@@ -8,6 +8,8 @@ export const square: Category = {
   paramGroups: () => [[{}]],
   paramKey: () => '-',
   test: (n) => isSquare(n),
+  rule: () =>
+    'Squares end in 0, 1, 4, 5, 6 or 9 (a 5 ending is always 25; a 0 ending is always 00). Add the digits until one is left: squares give 1, 4, 7 or 9.',
 
   explain(n) {
     const r = isqrt(n)

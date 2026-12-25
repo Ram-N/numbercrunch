@@ -69,7 +69,8 @@ export function tapSlot(puzzle: Puzzle, board: Board, slot: number): MoveResult 
   }
   const slots = [...board.slots]
   ;[slots[sel], slots[slot]] = [slots[slot]!, slots[sel]!]
-  if (zeroFirst(puzzle, slots)) return { board: { ...board, selected: null }, error: 'leading-zero', at: 0 }
+  if (zeroFirst(puzzle, slots))
+    return { board: { ...board, selected: null }, error: 'leading-zero', at: 0 }
   return { board: { slots, selected: null } }
 }
 

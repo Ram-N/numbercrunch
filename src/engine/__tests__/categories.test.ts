@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CATEGORIES } from '../categories'
+import { TRICK_MULTIPLIER } from '../categories/multiple'
+import { mod } from '../numberTheory'
 
 const { prime, multiple, square } = CATEGORIES
 
@@ -33,10 +35,10 @@ describe('tips fit the number', () => {
   })
 
   it('multiple: rule divisors and peel-off', () => {
-    expect(multiple.tip(862, { divisor: 17 })).toBe(
+    expect(multiple.tip(862, { divisor: 17, remainder: 3 })).toBe(
       '17: peel off an easy multiple. 862 − 850 (17 × 50) = 12, and 12 ÷ 17 leaves 12.',
     )
-    expect(multiple.tip(150, { divisor: 19 })).toBe(
+    expect(multiple.tip(150, { divisor: 19, remainder: 3 })).toBe(
       '19: peel off an easy multiple. 150 ÷ 19 leaves 17.',
     )
     expect(multiple.tip(918, { divisor: 11 })).toMatch(/8 − 1 \+ 9 = 16, which leaves 5/)
@@ -47,7 +49,49 @@ describe('tips fit the number', () => {
   it('every multiple tip states the true remainder', () => {
     for (const d of [3, 4, 8, 9, 11, 25, 7, 13, 17, 19])
       for (let n = 100; n < 2000; n += 37)
-        expect(multiple.tip(n, { divisor: d })).toMatch(new RegExp(`leaves ${n % d}( when|\\.)`))
+        expect(multiple.tip(n, { divisor: d, remainder: 1 })).toMatch(
+          new RegExp(`leaves ${n % d}( when|\\.)`),
+        )
+  })
+
+  it('last-digit tricks: n is a multiple of d exactly when a + m·b is (all n < 100,000)', () => {
+    for (const [d, m] of Object.entries(TRICK_MULTIPLIER).map(([d, m]) => [Number(d), m] as const)) {
+      const wrong: number[] = []
+      for (let n = 10; n < 100_000; n++)
+        if ((n % d === 0) !== (mod(Math.floor(n / 10) + m * (n % 10), d) === 0)) wrong.push(n)
+      expect(wrong, `divisor ${d}`).toEqual([])
+    }
+  })
+
+  it('trick chains work the example and reach the right verdict', () => {
+    expect(multiple.tip(77311, { divisor: 19, remainder: 0 })).toBe(
+      "19: take off the last digit, double it and add it to what's left. 77311 → 7731 + 2 = 7733 → 773 + 6 = 779 → 77 + 18 = 95 = 19 × 5, so 77311 is a multiple of 19.",
+    )
+    const wrong: string[] = []
+    for (const d of Object.keys(TRICK_MULTIPLIER).map(Number))
+      for (let n = 100; n < 99_999; n += 97) {
+        const tip = multiple.tip(n, { divisor: d, remainder: 0 })
+        if (!tip.endsWith(n % d === 0 ? `is a multiple of ${d}.` : `neither is ${n}.`))
+          wrong.push(tip)
+      }
+    expect(wrong).toEqual([])
+  })
+
+  it('has a rule card for every divisor, standard and remainder', () => {
+    for (const difficulty of ['easy', 'medium', 'hard'] as const)
+      for (const variant of ['standard', 'remainder'] as const)
+        for (const group of multiple.paramGroups(difficulty, variant, 4))
+          expect(multiple.rule(group[0]!, variant)).toMatch(new RegExp(`${group[0]!.divisor}`))
+    expect(multiple.rule({ divisor: 19 }, 'standard')).toMatch(/double it and add it/)
+  })
+
+  it('keeps last-digit-trick divisors to Hard 3–4 digit answers', () => {
+    const divisors = (d: 'easy' | 'medium' | 'hard', length: number) =>
+      multiple.paramGroups(d, 'standard', length).map((g) => g[0]!.divisor)
+    expect(divisors('hard', 4)).toContain(19)
+    expect(divisors('hard', 5)).not.toContain(19)
+    expect(divisors('medium', 4)).not.toContain(7)
+    expect(divisors('hard', 5)).toEqual([3, 4, 6, 8, 9, 11, 12, 15, 18, 25, 36])
   })
 
   it('square', () => {

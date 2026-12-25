@@ -39,6 +39,7 @@
             {{ store.nudge?.text ?? hint }}
           </p>
           <DigitTray v-if="store.puzzle.variant !== 'unfactor'" :tiles="store.puzzle.tiles" :used="used" @tap="store.tapTile" />
+          <RuleCard :text="ruleText" :open="store.ruleOpen" @toggle="store.toggleRule" />
           <div class="mt-auto grid grid-cols-2 gap-2">
             <Button variant="outline" size="lg" @click="store.reset">Reset</Button>
             <Button size="lg" @click="store.submit">Submit</Button>
@@ -64,6 +65,7 @@ import AnswerSlots from '@/components/AnswerSlots.vue'
 import ChallengeCard from '@/components/ChallengeCard.vue'
 import DigitTray from '@/components/DigitTray.vue'
 import FeedbackPanel from '@/components/FeedbackPanel.vue'
+import RuleCard from '@/components/RuleCard.vue'
 import SummaryCard from '@/components/SummaryCard.vue'
 import TopBar from '@/components/TopBar.vue'
 import { Button } from '@/components/ui/button'
@@ -90,6 +92,11 @@ const hint = computed(() => {
   if (p.variant === 'unfactor') return 'Tap two tiles to swap them. One swap only.'
   const placed = boardDigits(p, store.board).length
   return placed === 0 ? 'Tap the tiles, or type the digits' : 'Tap a placed tile to move or remove it'
+})
+
+const ruleText = computed(() => {
+  const p = store.puzzle
+  return p ? CATEGORIES[p.category].rule(p.params, p.variant) : ''
 })
 
 const summaryRounds = computed(() =>

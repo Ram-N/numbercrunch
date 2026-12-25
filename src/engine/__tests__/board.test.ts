@@ -1,10 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { boardDigits, isComplete, newBoard, placeDigit, placeTile, removeLast, tapSlot } from '../board'
+import {
+  boardDigits,
+  isComplete,
+  newBoard,
+  placeDigit,
+  placeTile,
+  removeLast,
+  tapSlot,
+} from '../board'
 import type { Puzzle } from '../types'
 
 const standard: Puzzle = {
-  id: 't', category: 'prime', variant: 'standard', difficulty: 'easy', params: {},
-  tiles: [0, 3, 1, 7], length: 3, validSolutions: [],
+  id: 't',
+  category: 'prime',
+  variant: 'standard',
+  difficulty: 'easy',
+  params: {},
+  tiles: [0, 3, 1, 7],
+  length: 3,
+  validSolutions: [],
 }
 const unfactor: Puzzle = { ...standard, variant: 'unfactor', tiles: [1, 0, 4, 7], length: 4 }
 

@@ -8,6 +8,8 @@ export const prime: Category = {
   paramGroups: () => [[{}]],
   paramKey: () => '-',
   test: (n) => isPrime(n),
+  rule: () =>
+    'Primes larger than 5 end in 1, 3, 7 or 9, and their digit sum is not a multiple of 3. Then try dividing by 7, 11, 13, … up to the square root.',
 
   explain(n) {
     if (isPrime(n)) return { reason: `${n} is prime.` }

@@ -45,6 +45,20 @@ describe('daily store', () => {
     expect(store.answered).toBe(1)
   })
 
+  it('records whether the Rule Card was opened, without changing the score', async () => {
+    const store = await freshStore()
+    store.toggleRule()
+    store.toggleRule()
+    solve(store)
+    store.submit()
+    expect(store.results[0]).toMatchObject({ correct: true, ruleCard: true })
+    store.next()
+    expect(store.ruleOpen).toBe(false)
+    solve(store)
+    store.submit()
+    expect(store.results[1]?.ruleCard).toBe(false)
+  })
+
   it('plays all 8 rounds to the summary and records the streak once', async () => {
     const store = await freshStore()
     for (let i = 0; i < 8; i++) {

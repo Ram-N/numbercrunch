@@ -1,6 +1,15 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
-import { boardDigits, newBoard, placeDigit, placeTile, removeLast, tapSlot, type Board, type MoveResult } from '@/engine/board'
+import {
+  boardDigits,
+  newBoard,
+  placeDigit,
+  placeTile,
+  removeLast,
+  tapSlot,
+  type Board,
+  type MoveResult,
+} from '@/engine/board'
 import { CATEGORIES } from '@/engine/categories'
 import { dailySet } from '@/engine/generator'
 import { todayUtc } from '@/engine/rng'
@@ -35,6 +44,8 @@ export const useDailyStore = defineStore('daily', () => {
   /** Bumped on every refusal so the same message re-triggers the shake. */
   const nudge = ref<{ text: string; at?: number; id: number } | null>(null)
   const stats = ref<PlayerStats>(loadStats())
+  const ruleOpen = ref(false)
+  let ruleSeen = false
   let roundStartedAt = Date.now()
 
   const phase = computed<Phase>(() => {
@@ -44,15 +55,23 @@ export const useDailyStore = defineStore('daily', () => {
   })
   const puzzle = computed(() => puzzles.value[current.value] ?? null)
   const record = computed(() => results.value[current.value] ?? null)
-  const result = computed(() => (puzzle.value && record.value ? validate(puzzle.value, record.value.digits) : null))
+  const result = computed(() =>
+    puzzle.value && record.value ? validate(puzzle.value, record.value.digits) : null,
+  )
   const score = computed(() => results.value.filter((r) => r?.correct).length)
   const answered = computed(() => results.value.filter(Boolean).length)
   const elapsedMs = computed(() => results.value.reduce((sum, r) => sum + (r?.ms ?? 0), 0))
   const streak = computed(() => liveStreak(stats.value, date.value))
   const breakdown = computed(() =>
     Object.values(CATEGORIES).map((c) => {
-      const rounds = puzzles.value.flatMap((p, i) => (p.category === c.id ? [results.value[i]] : []))
-      return { name: c.name, correct: rounds.filter((r) => r?.correct).length, total: rounds.length }
+      const rounds = puzzles.value.flatMap((p, i) =>
+        p.category === c.id ? [results.value[i]] : [],
+      )
+      return {
+        name: c.name,
+        correct: rounds.filter((r) => r?.correct).length,
+        total: rounds.length,
+      }
     }),
   )
 
@@ -75,12 +94,20 @@ export const useDailyStore = defineStore('daily', () => {
   }
 
   function persist() {
-    saveSession({ version: 1, date: date.value, puzzles: puzzles.value, results: results.value, current: current.value })
+    saveSession({
+      version: 1,
+      date: date.value,
+      puzzles: puzzles.value,
+      results: results.value,
+      current: current.value,
+    })
   }
 
   function startRound() {
     if (puzzle.value) board.value = newBoard(puzzle.value)
     nudge.value = null
+    ruleOpen.value = false
+    ruleSeen = false
     roundStartedAt = Date.now()
   }
 
@@ -114,6 +141,12 @@ export const useDailyStore = defineStore('daily', () => {
     nudge.value = null
   }
 
+  function toggleRule() {
+    if (!playing()) return
+    ruleOpen.value = !ruleOpen.value
+    if (ruleOpen.value) ruleSeen = true
+  }
+
   function submit() {
     if (!playing()) return // also blocks a double submit: the round is already revealed
     const p = puzzle.value!
@@ -121,11 +154,17 @@ export const useDailyStore = defineStore('daily', () => {
     const guard = checkSubmission(p, digits)
     if (guard) return refuse(NUDGES[guard](p), guard === 'leading-zero' ? 0 : undefined)
     const next = [...results.value]
-    next[current.value] = { digits, correct: validate(p, digits).isValid, ms: Date.now() - roundStartedAt }
+    next[current.value] = {
+      digits,
+      correct: validate(p, digits).isValid,
+      ms: Date.now() - roundStartedAt,
+      ruleCard: ruleSeen,
+    }
     results.value = next
     // Saved before the feedback renders: a reload can't give a second attempt
     persist()
-    if (answered.value === puzzles.value.length) stats.value = recordCompletion(date.value, score.value, puzzles.value.length)
+    if (answered.value === puzzles.value.length)
+      stats.value = recordCompletion(date.value, score.value, puzzles.value.length)
   }
 
   function next() {
@@ -136,8 +175,31 @@ export const useDailyStore = defineStore('daily', () => {
   }
 
   return {
-    date, puzzles, results, current, board, nudge, phase, puzzle, record, result, score, answered,
-    elapsedMs, streak, stats, breakdown,
-    init, tapTile, tapSlotAt, typeDigit, backspace, reset, submit, next,
+    date,
+    puzzles,
+    results,
+    current,
+    board,
+    nudge,
+    ruleOpen,
+    phase,
+    puzzle,
+    record,
+    result,
+    score,
+    answered,
+    elapsedMs,
+    streak,
+    stats,
+    breakdown,
+    init,
+    tapTile,
+    tapSlotAt,
+    typeDigit,
+    backspace,
+    reset,
+    toggleRule,
+    submit,
+    next,
   }
 })

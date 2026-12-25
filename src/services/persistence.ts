@@ -11,6 +11,8 @@ export interface RoundRecord {
   correct: boolean
   /** Time on the round, for the soft time stat. */
   ms: number
+  /** Rule Card opened before answering (doesn't change the score; for answer data). Absent in older saves. */
+  ruleCard?: boolean
 }
 
 export interface DailySession {
@@ -50,7 +52,13 @@ export function loadSession(date: string): DailySession | null {
   }
 }
 
-const DEFAULT_STATS: PlayerStats = { streak: 0, longestStreak: 0, played: 0, perfect: 0, lastPlayedDate: null }
+const DEFAULT_STATS: PlayerStats = {
+  streak: 0,
+  longestStreak: 0,
+  played: 0,
+  perfect: 0,
+  lastPlayedDate: null,
+}
 
 export function loadStats(): PlayerStats {
   try {

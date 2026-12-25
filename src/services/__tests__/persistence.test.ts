@@ -13,7 +13,11 @@ describe('streaks', () => {
     recordCompletion('2026-12-22', 5, 8)
     recordCompletion('2026-12-23', 8, 8)
     expect(recordCompletion('2026-12-23', 8, 8)).toMatchObject({ streak: 2, played: 2, perfect: 1 })
-    expect(recordCompletion('2026-12-25', 3, 8)).toMatchObject({ streak: 1, longestStreak: 2, played: 3 })
+    expect(recordCompletion('2026-12-25', 3, 8)).toMatchObject({
+      streak: 1,
+      longestStreak: 2,
+      played: 3,
+    })
   })
 
   it('shows a lapsed streak as 0 before today is played', () => {

@@ -26,7 +26,7 @@ export function generatePuzzle(
 
   // Random shape, then random parameter group, then random params: the first config with puzzles wins
   for (const [pool, length] of shuffle(rand, shapes)) {
-    for (const group of shuffle(rand, category.paramGroups(difficulty, variant))) {
+    for (const group of shuffle(rand, category.paramGroups(difficulty, variant, length))) {
       for (const params of shuffle(rand, group)) {
         const config = { category, variant, params, pool, length, maxRepeat: rules.maxRepeat }
         const fits = catalogue(config).filter((e) => cap === null || e.solutions.length <= cap)

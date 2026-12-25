@@ -1,7 +1,10 @@
 import { shareText } from '@/engine/share'
 
 /** Share sheet on phones, clipboard elsewhere. */
-export async function shareResult(date: string, results: boolean[]): Promise<'shared' | 'copied' | 'error'> {
+export async function shareResult(
+  date: string,
+  results: boolean[],
+): Promise<'shared' | 'copied' | 'error'> {
   const text = shareText(date, results)
   if (navigator.share) {
     try {

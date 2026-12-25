@@ -110,5 +110,16 @@ Numbers stay ≤ 99,999, so plain `number` is integer-safe; `Math.isqrt` doesn't
 ## 6. Decisions (Ram, 2026-12-23)
 
 1. **Digits may repeat** (at most 2 of each), so the Hard configs exist (§2.1).
-2. **Divisors:** 3, 4, 6, 8, 9, 11, 12, 25 for Easy/Medium; Hard adds 7, 13, 17, 19 (§2.6).
+2. **Divisors:** 3, 4, 6, 8, 9, 11, 12, 25 for Easy/Medium; Hard adds 7, 13, 17, 19 (§2.6). *Revised 2026-12-24, below.*
 3. **Repo:** own public repo `Ram-N/numbercrunch`.
+
+## 7. Changes after first play (Ram, 2026-12-24)
+
+Ram found Hard rounds too hard (a 5-digit multiple of 19 in particular). Changes:
+
+1. **Divisors with a digit rule** (sums, last digits): 3, 4, 6, 8, 9, 11, 12, 15, 18, 25, 36, for every difficulty and length.
+2. **Last-digit-trick divisors** 7, 13, 17, 19, 23: Hard only, and only for 3–4 digit answers. Each has a trick (n = 10a + b is a multiple of d exactly when a + m·b is: m = −2, 4, −5, 2, 7). A unit test proves each one for every n < 100,000. The Easy Spot tip works the trick on the submitted number (`77311 → 7731 + 2 = 7733 → … → 95 = 19 × 5`). Tricks keep divisibility, not remainders, so Remainder Target rounds still use peel-off.
+3. **Rule Card:** a collapsible card before submitting with the general rule for the puzzle (every category). It doesn't change the score; `RoundRecord.ruleCard` records that it was opened, for the answer data in phase 5.
+4. **Answer count** on the challenge card ("2 valid answers").
+
+The pinned-dates snapshot was updated for this. Saved games keep their puzzles, so a game in progress didn't change.

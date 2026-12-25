@@ -7,6 +7,9 @@
       <Badge variant="outline" class="capitalize">{{ puzzle.difficulty }}</Badge>
     </div>
     <h2 class="text-xl font-semibold text-balance">{{ category.prompt(puzzle.params, puzzle.variant, puzzle.length) }}</h2>
+    <p class="text-sm text-muted-foreground">
+      {{ count }} valid {{ count === 1 ? 'answer' : 'answers' }}
+    </p>
   </section>
 </template>
 
@@ -19,4 +22,5 @@ import { VARIANT_LABEL, type Puzzle } from '@/engine/types'
 const props = defineProps<{ puzzle: Puzzle }>()
 const category = computed(() => CATEGORIES[props.puzzle.category])
 const variantLabel = computed(() => VARIANT_LABEL[props.puzzle.variant])
+const count = computed(() => props.puzzle.validSolutions.length)
 </script>
