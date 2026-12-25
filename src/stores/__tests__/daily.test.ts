@@ -59,16 +59,16 @@ describe('daily store', () => {
     expect(store.results[1]?.ruleCard).toBe(false)
   })
 
-  it('plays all 8 rounds to the summary and records the streak once', async () => {
+  it('plays all 6 rounds to the summary and records the streak once', async () => {
     const store = await freshStore()
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 6; i++) {
       solve(store)
       store.submit()
       store.next()
     }
     expect(store.phase).toBe('complete')
-    expect(store.score).toBe(8)
-    expect(store.breakdown.map((b) => `${b.correct}/${b.total}`)).toEqual(['3/3', '3/3', '2/2'])
+    expect(store.score).toBe(6)
+    expect(store.breakdown.map((b) => `${b.correct}/${b.total}`)).toEqual(['2/2', '2/2', '2/2'])
     expect(store.stats).toMatchObject({ streak: 1, played: 1, perfect: 1 })
   })
 })

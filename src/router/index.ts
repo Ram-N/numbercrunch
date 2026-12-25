@@ -9,7 +9,7 @@ const router = createRouter({
       path: '/',
       name: 'daily',
       component: DailyView,
-      meta: { title: 'NumberCrunch — Eight puzzles. One shot.' },
+      meta: { title: 'NumberCrunch — Six puzzles. One shot.' },
     },
     {
       path: '/practice',

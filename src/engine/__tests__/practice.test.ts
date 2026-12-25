@@ -5,20 +5,20 @@ import { expectedSolutions } from './bruteForce'
 
 describe('practice', () => {
   it('ramps like the daily, or Medium/Hard only in Hard Mode', () => {
-    expect(Array.from({ length: 10 }, (_, i) => practiceDifficulty(i, false))).toEqual([
-      'easy', 'easy', 'medium', 'medium', 'medium', 'hard', 'hard', 'hard', 'hard', 'hard',
+    expect(Array.from({ length: 8 }, (_, i) => practiceDifficulty(i, false))).toEqual([
+      'easy', 'easy', 'medium', 'medium', 'hard', 'hard', 'hard', 'hard',
     ])
     expect(Array.from({ length: 5 }, (_, i) => practiceDifficulty(i, true))).toEqual([
       'medium', 'medium', 'medium', 'hard', 'hard',
     ])
   })
 
-  it('Category Focus gives only that category; no focus gives the 3/3/2 mix', () => {
+  it('Category Focus gives only that category; no focus gives 2 of each', () => {
     const rand = mulberry32(5)
     for (const category of ['prime', 'multiple', 'square'] as const)
       expect(new Set(practiceSet({ category, hard: false }, rand).map((p) => p.category))).toEqual(new Set([category]))
     const mixed = practiceSet({ category: null, hard: false }, rand).map((p) => p.category).sort()
-    expect(mixed).toEqual(['multiple', 'multiple', 'multiple', 'prime', 'prime', 'prime', 'square', 'square'])
+    expect(mixed).toEqual(['multiple', 'multiple', 'prime', 'prime', 'square', 'square'])
   })
 
   it('Hard Mode: no Easy rounds, at most 2 answers, all matching brute force', () => {

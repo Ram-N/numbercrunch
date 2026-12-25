@@ -47,18 +47,26 @@ describe('dailySet', () => {
     expect(dailySet('2026-12-23')).not.toEqual(dailySet('2026-12-24'))
   })
 
-  it('has 8 rounds, the Easy→Hard ramp and the 3/3/2 mix', () => {
+  it('has 6 rounds, the Easy→Hard ramp and 2 of each category', () => {
     for (const date of dates) {
       const set = dailySet(date)
       expect(set.map((p) => p.difficulty)).toEqual(DAILY_DIFFICULTIES)
       const count = (c: CategoryId) => set.filter((p) => p.category === c).length
-      expect([count('prime'), count('multiple'), count('square')]).toEqual([3, 3, 2])
+      expect([count('prime'), count('multiple'), count('square')]).toEqual([2, 2, 2])
       expect(set[0]!.category === 'square' && set[1]!.category === 'square').toBe(false)
     }
   })
 
   it('every puzzle matches brute force and the caps (90 days)', () => {
     expect(dates.flatMap((date) => dailySet(date).flatMap((p) => problems(p)))).toEqual([])
+  })
+
+  it('never repeats an answer within a day (90 days)', () => {
+    const repeats = dates.filter((date) => {
+      const answers = dailySet(date).flatMap((p) => p.validSolutions)
+      return new Set(answers).size !== answers.length
+    })
+    expect(repeats).toEqual([])
   })
 
   it('shows each variant over a season', () => {

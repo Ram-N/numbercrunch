@@ -159,3 +159,7 @@ Filling slots left to right was too restrictive. Now (Un-Factor keeps tap-tap or
   - CNAME `numbercrunch` → `61ff9e019626a50c.vercel-dns-017.com`, DNS only (grey cloud)
 - GenWise added both records 2026-12-25; the domain verified through the Vercel API (`POST /v9/projects/numbercrunch/domains/numbercrunch.genwise.in/verify`), the Let's Encrypt certificate followed within seconds. **Live at https://numbercrunch.genwise.in** (http redirects to https); `auth.js` and `/me` answer from this origin.
 - Then: a card in a new Math Bar on games.genwise.in (GenWise adds it once the site loads; blurb sent).
+
+## 12. Six puzzles a day (Ram, 2026-12-25)
+
+Eight felt like too much. The daily and Practice sets are now 6: 2 of each category, Easy, Easy, Medium, Medium, Hard, Hard (`DAILY_DIFFICULTIES` / `DAILY_MIX` in `generator.ts`; Practice takes its size and ramp from them). Hard Mode stays M M M then Hard. A set also never repeats an answer across rounds (two squares both answering 361 wasted a round); `freshPuzzle` redraws up to 5 times, and a test checks 90 days. games-api needed no change: `max_score` is the number of answers sent. Pinned-dates snapshot updated; saved games in progress keep their 8.

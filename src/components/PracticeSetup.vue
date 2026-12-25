@@ -23,14 +23,14 @@
       <legend class="mb-2 text-xs uppercase tracking-widest text-muted-foreground">Mode</legend>
       <div class="grid grid-cols-2 gap-2">
         <Button :variant="!settings.marathon ? 'default' : 'outline'" :aria-pressed="!settings.marathon" @click="update({ marathon: false })"
-          >Set of 8</Button
+          >Set of {{ PRACTICE_SET_SIZE }}</Button
         >
         <Button :variant="settings.marathon ? 'default' : 'outline'" :aria-pressed="settings.marathon" @click="update({ marathon: true })"
           >Marathon</Button
         >
       </div>
       <p class="text-sm text-muted-foreground">
-        {{ settings.marathon ? 'Keep going until you miss one.' : 'Eight rounds, Easy to Hard, like the daily.' }}
+        {{ settings.marathon ? 'Keep going until you miss one.' : `${PRACTICE_SET_SIZE} rounds, Easy to Hard, like the daily.` }}
       </p>
     </fieldset>
 
@@ -77,6 +77,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { CATEGORIES } from '@/engine/categories'
+import { PRACTICE_SET_SIZE } from '@/engine/generator'
 import type { CategoryId } from '@/engine/types'
 import type { PracticeSettings, PracticeStats } from '@/services/persistence'
 

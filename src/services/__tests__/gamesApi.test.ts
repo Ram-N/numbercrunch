@@ -14,7 +14,7 @@ const answered: RoundRecord[] = puzzles.map((p) => ({
 describe('numbercrunchAnswers', () => {
   it('sends the puzzle and the digits, with divisor/remainder only for multiples', () => {
     const answers = numbercrunchAnswers(puzzles, answered)
-    expect(answers).toHaveLength(8)
+    expect(answers).toHaveLength(6)
     for (const [i, a] of answers.entries()) {
       const p = puzzles[i]!
       expect(a).toMatchObject({
@@ -30,7 +30,7 @@ describe('numbercrunchAnswers', () => {
   })
 
   it('sends nothing until every round is answered', () => {
-    expect(numbercrunchAnswers(puzzles, [...answered.slice(0, 7), null])).toEqual([])
+    expect(numbercrunchAnswers(puzzles, [...answered.slice(0, 5), null])).toEqual([])
   })
 })
 

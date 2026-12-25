@@ -67,36 +67,38 @@ function displayOrder(rand: Rand, entry: Entry, length: number): number[] {
   return tiles
 }
 
-// PRD §2–3: 8 rounds, Easy → Hard, 3 PrimeLocation / 3 MultipleChoice / 2 SquareDance
-export const DAILY_DIFFICULTIES: Difficulty[] = [
-  'easy',
-  'easy',
-  'medium',
-  'medium',
-  'medium',
-  'hard',
-  'hard',
-  'hard',
-]
-export const DAILY_MIX: CategoryId[] = [
-  'prime',
-  'prime',
-  'prime',
-  'multiple',
-  'multiple',
-  'multiple',
-  'square',
-  'square',
-]
+// 6 rounds, Easy → Hard, 2 of each category (Ram, 2026-12-25; the PRD had 8 with a 3/3/2 mix)
+export const DAILY_DIFFICULTIES: Difficulty[] = ['easy', 'easy', 'medium', 'medium', 'hard', 'hard']
+export const DAILY_MIX: CategoryId[] = ['prime', 'prime', 'multiple', 'multiple', 'square', 'square']
 
-/** The Daily Puzzle for a UTC date string (YYYY-MM-DD). Same date → same 8 puzzles. */
+/** The Daily Puzzle for a UTC date string (YYYY-MM-DD). Same date → same 6 puzzles. */
 export function dailySet(date: string): Puzzle[] {
   const rand = mulberry32(dateToSeed(date))
   let order: CategoryId[]
   // Easy squares are scarce: at most one SquareDance in rounds 1–2
   do order = shuffle(rand, DAILY_MIX)
   while (order[0] === 'square' && order[1] === 'square')
-  return order.map((id, i) => generatePuzzle(id, DAILY_DIFFICULTIES[i]!, rand))
+  const seen = new Set<string>()
+  return order.map((id, i) => freshPuzzle(id, DAILY_DIFFICULTIES[i]!, rand, {}, seen))
+}
+
+/**
+ * A puzzle new to this set or run: not one already played, and no valid answer shared with an
+ * earlier round (two squares both answering 361 waste a round). Gives up after 5 tries.
+ */
+function freshPuzzle(
+  category: CategoryId,
+  difficulty: Difficulty,
+  rand: Rand,
+  options: PuzzleOptions,
+  seen: Set<string>,
+): Puzzle {
+  const repeats = (p: Puzzle) => seen.has(p.id) || p.validSolutions.some((n) => seen.has(`=${n}`))
+  let puzzle = generatePuzzle(category, difficulty, rand, options)
+  for (let tries = 0; tries < 5 && repeats(puzzle); tries++) puzzle = generatePuzzle(category, difficulty, rand, options)
+  seen.add(puzzle.id)
+  for (const n of puzzle.validSolutions) seen.add(`=${n}`)
+  return puzzle
 }
 
 export function categoryOf(puzzle: Puzzle): Category {
@@ -106,35 +108,32 @@ export function categoryOf(puzzle: Puzzle): Category {
 // ── Practice (PRD §2): unlimited, random, never touches the daily streak ──────
 
 export interface PracticeOptions {
-  /** Category Focus; null mixes them like the daily (3/3/2). */
+  /** Category Focus; null mixes them like the daily (2 of each). */
   category: CategoryId | null
   /** Hard Mode: Medium/Hard only, at most 2 valid answers. */
   hard: boolean
 }
 
-export const PRACTICE_SET_SIZE = 8
+/** A practice set is as long as the daily. */
+export const PRACTICE_SET_SIZE = DAILY_DIFFICULTIES.length
 
-/** Round index → difficulty: the daily ramp (E E M M M H H …), or M M M H H … in Hard Mode. */
+/** Round index → difficulty: the daily ramp (E E M M H H, then Hard on), or M M M H H … in Hard Mode. */
 export function practiceDifficulty(index: number, hard: boolean): Difficulty {
   if (hard) return index < 3 ? 'medium' : 'hard'
-  return index < 2 ? 'easy' : index < 5 ? 'medium' : 'hard'
+  return DAILY_DIFFICULTIES[index] ?? 'hard'
 }
 
 /**
- * One practice puzzle for round `index`. Marathon calls this round by round; `seen` holds puzzle ids
- * already played this run, avoided while other puzzles exist.
+ * One practice puzzle for round `index`. Marathon calls this round by round; `seen` carries what this
+ * run has played (see freshPuzzle).
  */
 export function practicePuzzle(options: PracticeOptions, index: number, rand: Rand, seen = new Set<string>()): Puzzle {
   const category = options.category ?? pick(rand, DAILY_MIX)
   const difficulty = practiceDifficulty(index, options.hard)
-  const opts = options.hard ? { cap: 2 } : {}
-  let puzzle = generatePuzzle(category, difficulty, rand, opts)
-  for (let tries = 0; tries < 5 && seen.has(puzzle.id); tries++) puzzle = generatePuzzle(category, difficulty, rand, opts)
-  seen.add(puzzle.id)
-  return puzzle
+  return freshPuzzle(category, difficulty, rand, options.hard ? { cap: 2 } : {}, seen)
 }
 
-/** A practice set of 8: focused, or the daily mix in random order. */
+/** A practice set (6): focused, or the daily mix in random order. */
 export function practiceSet(options: PracticeOptions, rand: Rand): Puzzle[] {
   const order = options.category ? DAILY_MIX.map(() => options.category!) : shuffle(rand, DAILY_MIX)
   const seen = new Set<string>()

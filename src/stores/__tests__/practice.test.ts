@@ -58,17 +58,17 @@ describe('practice store', () => {
   beforeEach(() => localStorage.clear())
   afterEach(() => vi.useRealTimers())
 
-  it('a set: 8 focused rounds to the summary, without touching the daily streak', () => {
+  it('a set: 6 focused rounds to the summary, without touching the daily streak', () => {
     const store = freshStore({ category: 'square' })
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 6; i++) {
       answer(store)
       store.submit()
       store.next()
     }
     expect(store.phase).toBe('complete')
-    expect(store.score).toBe(8)
+    expect(store.score).toBe(6)
     expect(new Set(store.puzzles.map((p) => p.category))).toEqual(new Set(['square']))
-    expect(store.stats).toMatchObject({ rounds: 8, correct: 8 })
+    expect(store.stats).toMatchObject({ rounds: 6, correct: 6 })
     expect(loadStats().played).toBe(0)
   })
 

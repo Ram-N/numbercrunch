@@ -1,8 +1,10 @@
 # PRD: NumberCrunch
-**Tagline:** Eight puzzles. One shot.
+**Tagline:** Six puzzles. One shot.
 **Sub-games:** PrimeLocation, MultipleChoice, SquareDance
 **Status:** Finalized MVP Specification
-**Version:** 2.1
+**Version:** 2.2
+
+> **Revised 2026-12-25:** the Daily Puzzle and Practice sets are **6 puzzles**: 2 PrimeLocation, 2 MultipleChoice, 2 SquareDance, difficulty Easy, Easy, Medium, Medium, Hard, Hard. Where this document says 8 rounds or a 3/3/2 mix, read 6 and 2/2/2. Other changes since 2.1 (divisors, Rule Card, free placement) are in `01_Implementation_Plan.md` §7–9.
 
 ---
 
