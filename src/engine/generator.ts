@@ -7,6 +7,8 @@ import type { CategoryId, Difficulty, Puzzle, Variant } from './types'
 
 export interface PuzzleOptions {
   variant?: Variant
+  /** Variants not to pick (the daily leaves out Un-Factor). */
+  exclude?: Variant[]
   /** Overrides the difficulty's cap (Practice Hard Mode uses 2). */
   cap?: number
 }
@@ -20,9 +22,11 @@ export function generatePuzzle(
 ): Puzzle {
   const category = CATEGORIES[categoryId]
   const rules = RULES[difficulty]
-  const variant = options.variant ?? pick(rand, category.variants(difficulty))
+  const variant =
+    options.variant ?? pick(rand, category.variants(difficulty).filter((v) => !options.exclude?.includes(v)))
   const cap = options.cap ?? rules.cap
-  const shapes = variant === 'unfactor' ? rules.swapShapes : rules.shapes
+  const maxLength = category.maxLength ?? Infinity
+  const shapes = (variant === 'unfactor' ? rules.swapShapes : rules.shapes).filter(([, length]) => length <= maxLength)
 
   // Random shape, then random parameter group, then random params: the first config with puzzles wins
   for (const [pool, length] of shuffle(rand, shapes)) {
@@ -67,19 +71,28 @@ function displayOrder(rand: Rand, entry: Entry, length: number): number[] {
   return tiles
 }
 
-// 6 rounds, Easy → Hard, 2 of each category (Ram, 2026-12-25; the PRD had 8 with a 3/3/2 mix)
-export const DAILY_DIFFICULTIES: Difficulty[] = ['easy', 'easy', 'medium', 'medium', 'hard', 'hard']
-export const DAILY_MIX: CategoryId[] = ['prime', 'prime', 'multiple', 'multiple', 'square', 'square']
+// 5 rounds (Ram, 2026-12-25; the PRD had 8): 2 MultipleChoice and 2 SquareDance shuffled into rounds 1–4,
+// then a 3-digit PrimeLocation to finish
+export const DAILY_DIFFICULTIES: Difficulty[] = ['easy', 'easy', 'medium', 'medium', 'hard']
+export const DAILY_MIX: CategoryId[] = ['multiple', 'multiple', 'square', 'square']
+export const DAILY_FINALE: CategoryId = 'prime'
+/** Un-Factor is Practice-only: with 3 tiles there are only 3 swaps to try. */
+const DAILY_OPTIONS: PuzzleOptions = { exclude: ['unfactor'] }
 
-/** The Daily Puzzle for a UTC date string (YYYY-MM-DD). Same date → same 6 puzzles. */
-export function dailySet(date: string): Puzzle[] {
-  const rand = mulberry32(dateToSeed(date))
+/** Categories for rounds 1–5: the mix in random order, the finale last. */
+function dailyOrder(rand: Rand): CategoryId[] {
   let order: CategoryId[]
   // Easy squares are scarce: at most one SquareDance in rounds 1–2
   do order = shuffle(rand, DAILY_MIX)
   while (order[0] === 'square' && order[1] === 'square')
+  return [...order, DAILY_FINALE]
+}
+
+/** The Daily Puzzle for a UTC date string (YYYY-MM-DD). Same date → same 5 puzzles. */
+export function dailySet(date: string): Puzzle[] {
+  const rand = mulberry32(dateToSeed(date))
   const seen = new Set<string>()
-  return order.map((id, i) => freshPuzzle(id, DAILY_DIFFICULTIES[i]!, rand, {}, seen))
+  return dailyOrder(rand).map((id, i) => freshPuzzle(id, DAILY_DIFFICULTIES[i]!, rand, DAILY_OPTIONS, seen))
 }
 
 /**
@@ -108,7 +121,7 @@ export function categoryOf(puzzle: Puzzle): Category {
 // ── Practice (PRD §2): unlimited, random, never touches the daily streak ──────
 
 export interface PracticeOptions {
-  /** Category Focus; null mixes them like the daily (2 of each). */
+  /** Category Focus; null mixes them like the daily. */
   category: CategoryId | null
   /** Hard Mode: Medium/Hard only, at most 2 valid answers. */
   hard: boolean
@@ -117,7 +130,7 @@ export interface PracticeOptions {
 /** A practice set is as long as the daily. */
 export const PRACTICE_SET_SIZE = DAILY_DIFFICULTIES.length
 
-/** Round index → difficulty: the daily ramp (E E M M H H, then Hard on), or M M M H H … in Hard Mode. */
+/** Round index → difficulty: the daily ramp (E E M M H, then Hard on), or M M M H H … in Hard Mode. */
 export function practiceDifficulty(index: number, hard: boolean): Difficulty {
   if (hard) return index < 3 ? 'medium' : 'hard'
   return DAILY_DIFFICULTIES[index] ?? 'hard'
@@ -128,14 +141,15 @@ export function practiceDifficulty(index: number, hard: boolean): Difficulty {
  * run has played (see freshPuzzle).
  */
 export function practicePuzzle(options: PracticeOptions, index: number, rand: Rand, seen = new Set<string>()): Puzzle {
-  const category = options.category ?? pick(rand, DAILY_MIX)
+  // Marathon without a focus: any category, evenly
+  const category = options.category ?? pick(rand, Object.keys(CATEGORIES) as CategoryId[])
   const difficulty = practiceDifficulty(index, options.hard)
   return freshPuzzle(category, difficulty, rand, options.hard ? { cap: 2 } : {}, seen)
 }
 
-/** A practice set (6): focused, or the daily mix in random order. */
+/** A practice set (5): focused, or ordered like the daily (Un-Factor can appear here). */
 export function practiceSet(options: PracticeOptions, rand: Rand): Puzzle[] {
-  const order = options.category ? DAILY_MIX.map(() => options.category!) : shuffle(rand, DAILY_MIX)
+  const order = options.category ? DAILY_DIFFICULTIES.map(() => options.category!) : dailyOrder(rand)
   const seen = new Set<string>()
   return order.map((category, i) => practicePuzzle({ ...options, category }, i, rand, seen))
 }

@@ -1,4 +1,4 @@
-/** Spoiler-free share line, e.g. "NumberCrunch 2026-12-23 · 5/6 🟩🟩🟩🟥🟩🟩". */
+/** Spoiler-free share line, e.g. "NumberCrunch 2026-12-23 · 4/5 🟩🟩🟥🟩🟩". */
 export function shareText(date: string, results: boolean[]): string {
   const score = results.filter(Boolean).length
   return `NumberCrunch ${date} · ${score}/${results.length} ${results.map((r) => (r ? '🟩' : '🟥')).join('')}`

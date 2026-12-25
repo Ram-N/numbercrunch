@@ -6,6 +6,8 @@ export interface Category {
   /** CamelCase brand name shown in the UI (PrimeLocation, MultipleChoice, SquareDance). */
   name: string
   variants(difficulty: Difficulty): Variant[]
+  /** Longest answer this category allows, whatever the difficulty's shapes say. */
+  maxLength?: number
   /** Parameter choices for an answer length, grouped so each group is equally likely (one group per divisor). */
   paramGroups(difficulty: Difficulty, variant: Variant, length: number): Params[][]
   /** Short stable key for puzzle ids. */

@@ -1,6 +1,6 @@
 # NumberCrunch
 
-**Six puzzles. One shot.** A daily math game: arrange a pool of digits into a prime (PrimeLocation), a multiple of a target (MultipleChoice) or a perfect square (SquareDance). One attempt per round; every answer is revealed with the reason and a quick rule to spot it next time.
+**Five puzzles. One shot.** A daily math game: arrange a pool of digits into a prime (PrimeLocation), a multiple of a target (MultipleChoice) or a perfect square (SquareDance). One attempt per round; every answer is revealed with the reason and a quick rule to spot it next time.
 
 Part of the GenWise EduGames. Vue 3 + TypeScript + Vite, Tailwind 4, shadcn-vue.
 

@@ -47,14 +47,26 @@ describe('dailySet', () => {
     expect(dailySet('2026-12-23')).not.toEqual(dailySet('2026-12-24'))
   })
 
-  it('has 6 rounds, the Easy→Hard ramp and 2 of each category', () => {
+  it('has 5 rounds: 2 MultipleChoice and 2 SquareDance, then a standard 3-digit PrimeLocation', () => {
     for (const date of dates) {
       const set = dailySet(date)
       expect(set.map((p) => p.difficulty)).toEqual(DAILY_DIFFICULTIES)
-      const count = (c: CategoryId) => set.filter((p) => p.category === c).length
-      expect([count('prime'), count('multiple'), count('square')]).toEqual([2, 2, 2])
+      const count = (c: CategoryId) => set.slice(0, 4).filter((p) => p.category === c).length
+      expect([count('multiple'), count('square')]).toEqual([2, 2])
+      expect(set[4]).toMatchObject({ category: 'prime', variant: 'standard', length: 3 })
       expect(set[0]!.category === 'square' && set[1]!.category === 'square').toBe(false)
     }
+  })
+
+  it('PrimeLocation answers are always 3 digits, daily or Practice', () => {
+    const rand = mulberry32(13)
+    const primes = [
+      ...dates.flatMap((d) => dailySet(d)),
+      ...(['easy', 'medium', 'hard'] as const).flatMap((d) =>
+        Array.from({ length: 20 }, () => generatePuzzle('prime', d, rand)),
+      ),
+    ].filter((p) => p.category === 'prime')
+    expect(primes.filter((p) => p.length !== 3).map((p) => p.id)).toEqual([])
   })
 
   it('every puzzle matches brute force and the caps (90 days)', () => {
@@ -69,7 +81,7 @@ describe('dailySet', () => {
     expect(repeats).toEqual([])
   })
 
-  it('shows each variant over a season', () => {
+  it('shows each daily variant over a season (Un-Factor is Practice-only)', () => {
     const variants = new Set(
       dates.flatMap((d) => dailySet(d).map((p) => `${p.category}:${p.variant}`)),
     )
@@ -77,7 +89,6 @@ describe('dailySet', () => {
       'multiple:remainder',
       'multiple:standard',
       'prime:standard',
-      'prime:unfactor',
       'square:standard',
     ])
   })

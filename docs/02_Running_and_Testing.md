@@ -37,7 +37,7 @@ A played game is saved in the browser, so a reload never gives a second attempt.
 
 | Key | Holds |
 |---|---|
-| `numbercrunch_daily` | Today's 6 puzzles, your answers and the round you're on |
+| `numbercrunch_daily` | Today's 5 puzzles, your answers and the round you're on |
 | `numbercrunch_stats` | Streak, games played, perfect games |
 | `numbercrunch_practice_stats` | Practice rounds, accuracy, best marathon |
 | `numbercrunch_practice_options` | The Practice options last chosen |
@@ -62,10 +62,10 @@ What they cover:
 | Area | Files | What they check |
 |---|---|---|
 | Math | `src/engine/__tests__/numberTheory.test.ts`, `categories.test.ts` | The prime check matches trial division for every number below 100,000; the explanations and tips are right |
-| Puzzles | `generator.test.ts` | Every puzzle in 90 days of daily sets is checked against separate brute-force code (`bruteForce.ts`); the answer limits, the 2/2/2 mix and the Easy → Hard order hold |
+| Puzzles | `generator.test.ts` | Every puzzle in 90 days of daily sets is checked against separate brute-force code (`bruteForce.ts`); the answer limits, the round mix (PrimeLocation last, always 3 digits) and the Easy → Hard order hold |
 | Pinned dates | `__snapshots__/generator.test.ts.snap` | Three dates' puzzle sets are saved; any generator change that alters them fails |
 | Answers | `validate.test.ts`, `board.test.ts` | Leading 0, incomplete answers, the Un-Factor one-swap rule, placing and swapping tiles |
-| Game | `src/stores/__tests__/daily.test.ts`, `src/services/__tests__/persistence.test.ts` | Reload keeps a submitted round locked, a full 6-round game, streak counting |
+| Game | `src/stores/__tests__/daily.test.ts`, `src/services/__tests__/persistence.test.ts` | Reload keeps a submitted round locked, a full 5-round game, streak counting |
 | Practice | `src/engine/__tests__/practice.test.ts`, `src/stores/__tests__/practice.test.ts` | Focus and Hard Mode rules, Marathon ending at the first miss, the 20 s time-out (fake timers) |
 
 ### When the pinned-dates test fails

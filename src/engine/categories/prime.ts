@@ -5,6 +5,8 @@ export const prime: Category = {
   id: 'prime',
   name: 'PrimeLocation',
   variants: (difficulty) => (difficulty === 'easy' ? ['standard'] : ['standard', 'unfactor']),
+  // 3-digit primes only: checking needs primes up to 31; 4 digits needs up to 97, too much by hand (Ram, 2026-12-25)
+  maxLength: 3,
   paramGroups: () => [[{}]],
   paramKey: () => '-',
   test: (n) => isPrime(n),

@@ -13,12 +13,12 @@ describe('practice', () => {
     ])
   })
 
-  it('Category Focus gives only that category; no focus gives 2 of each', () => {
+  it('Category Focus gives only that category; no focus orders like the daily', () => {
     const rand = mulberry32(5)
     for (const category of ['prime', 'multiple', 'square'] as const)
       expect(new Set(practiceSet({ category, hard: false }, rand).map((p) => p.category))).toEqual(new Set([category]))
     const mixed = practiceSet({ category: null, hard: false }, rand).map((p) => p.category).sort()
-    expect(mixed).toEqual(['multiple', 'multiple', 'prime', 'prime', 'square', 'square'])
+    expect(mixed).toEqual(['multiple', 'multiple', 'prime', 'square', 'square'])
   })
 
   it('Hard Mode: no Easy rounds, at most 2 answers, all matching brute force', () => {
@@ -38,5 +38,14 @@ describe('practice', () => {
     const seen = new Set<string>()
     const ids = Array.from({ length: 20 }, (_, i) => practicePuzzle({ category: 'square', hard: false }, i, rand, seen).id)
     expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('Un-Factor still appears in Practice, as a 3-tile swap', () => {
+    const rand = mulberry32(4)
+    const swaps = Array.from({ length: 30 }, () => practicePuzzle({ category: 'prime', hard: true }, 4, rand)).filter(
+      (p) => p.variant === 'unfactor',
+    )
+    expect(swaps.length).toBeGreaterThan(0)
+    expect(swaps.every((p) => p.tiles.length === 3 && p.length === 3)).toBe(true)
   })
 })

@@ -163,3 +163,11 @@ Filling slots left to right was too restrictive. Now (Un-Factor keeps tap-tap or
 ## 12. Six puzzles a day (Ram, 2026-12-25)
 
 Eight felt like too much. The daily and Practice sets are now 6: 2 of each category, Easy, Easy, Medium, Medium, Hard, Hard (`DAILY_DIFFICULTIES` / `DAILY_MIX` in `generator.ts`; Practice takes its size and ramp from them). Hard Mode stays M M M then Hard. A set also never repeats an answer across rounds (two squares both answering 361 wasted a round); `freshPuzzle` redraws up to 5 times, and a test checks 90 days. games-api needed no change: `max_score` is the number of answers sent. Pinned-dates snapshot updated; saved games in progress keep their 8.
+
+## 13. Five puzzles, 3-digit primes (Ram, 2026-12-25)
+
+4-digit primes are too hard to check by hand (testing needs primes up to 97; for 3 digits, up to 31). Now:
+- **PrimeLocation answers are 3 digits everywhere** (`maxLength: 3` on the category; the generator drops longer shapes). Hard prime rounds draw 3 digits from 4–5 tiles with at most 2 answers.
+- **Daily = 5 rounds:** 2 MultipleChoice + 2 SquareDance shuffled into rounds 1–4 (E E M M), then a Hard PrimeLocation (`DAILY_MIX`, `DAILY_FINALE`). Practice sets follow the same order (or 5 of the focused category); Marathon picks any category evenly.
+- **Un-Factor is Practice-only**, as a 3-tile swap (only 3 swaps, so the daily leaves it out: `exclude: ['unfactor']`).
+- games-api unchanged (the parser already accepts 3-tile Un-Factor). Pinned-dates snapshot updated; games in progress keep their puzzles.
