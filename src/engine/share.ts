@@ -20,9 +20,3 @@ export function shareOptions(date: string, results: boolean[], streak = 0): Shar
     streak,
   }
 }
-
-/** Plain fallback when share.js hasn't loaded. */
-export function fallbackText(o: ShareOptions): string {
-  const streak = o.streak >= 2 ? [`🔥 ${o.streak}-day streak`] : []
-  return [`NumberCrunch ${o.date} · ${o.score} ${o.grid}`, ...streak, 'https://numbercrunch.genwise.in/'].join('\n')
-}

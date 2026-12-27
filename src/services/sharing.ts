@@ -1,32 +1,13 @@
-import { fallbackText, shareOptions, type ShareOptions } from '@/engine/share'
+import { ref } from 'vue'
 
-export type ShareOutcome = 'shared' | 'cancelled' | 'copied' | 'error'
+// The standard GenWise share message and its Share + Copy buttons (<genwise-share>) come from
+// games-api's share.js; this only supplies a signed-in player's streak from their account.
 
-declare global {
-  interface Window {
-    /** games-api's share.js: the standard GenWise share message */
-    genwiseShare?: { share(o: ShareOptions): Promise<ShareOutcome> }
-  }
-}
-
-// A signed-in player's streak comes from their account, fetched before the Share tap:
-// awaiting a fetch inside the tap would cost its user activation on iPhones.
-let accountStreak: number | null = null
+/** The account's current streak; null for guests or until it arrives (then the device's is used). */
+export const accountStreak = ref<number | null>(null)
 
 export function prefetchStreak() {
   window.genwiseAuth?.streak?.('numbercrunch')
-    .then((n) => { accountStreak = n })
+    .then((n) => { accountStreak.value = n })
     .catch(() => {})
-}
-
-/** Share sheet on phones, clipboard elsewhere. `localStreak` is this device's, used for guests. */
-export async function shareResult(date: string, results: boolean[], localStreak = 0): Promise<ShareOutcome> {
-  const o = shareOptions(date, results, accountStreak ?? localStreak)
-  if (window.genwiseShare) return window.genwiseShare.share(o)
-  try {
-    await navigator.clipboard.writeText(fallbackText(o))
-    return 'copied'
-  } catch {
-    return 'error'
-  }
 }

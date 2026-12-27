@@ -25,7 +25,8 @@
     </div>
 
     <div class="flex flex-col gap-2">
-      <Button size="lg" @click="emit('share')">Share result</Button>
+      <!-- Standard GenWise Share + Copy (games-api share.js) -->
+      <genwise-share :options.prop="shareOptions" />
       <Button size="lg" variant="outline" as-child><RouterLink to="/practice">Practice Mode</RouterLink></Button>
     </div>
 
@@ -45,6 +46,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Button } from '@/components/ui/button'
+import type { ShareOptions } from '@/engine/share'
 import { formatTime } from '@/utils/formatTime'
 
 const props = defineProps<{
@@ -55,8 +57,8 @@ const props = defineProps<{
   rounds: { name: string; answer: string; correct: boolean }[]
   elapsedMs: number
   streak: number
+  shareOptions: ShareOptions
 }>()
-const emit = defineEmits<{ share: [] }>()
 
 const grid = computed(() => props.rounds.map((r) => (r.correct ? '🟩' : '🟥')).join(''))
 const time = computed(() => formatTime(props.elapsedMs))

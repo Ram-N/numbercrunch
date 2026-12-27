@@ -36,7 +36,7 @@
         :rounds="summaryRounds"
         :elapsed-ms="store.elapsedMs"
         :streak="store.streak"
-        @share="share"
+        :share-options="shareOpts"
       />
 
       <RoundPlay
@@ -52,14 +52,14 @@
 import NumberFlow from '@number-flow/vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { toast } from 'vue-sonner'
 import DailyPuzzleButton from '@/components/DailyPuzzleButton.vue'
 import RoundPlay from '@/components/RoundPlay.vue'
 import StatBox from '@/components/StatBox.vue'
 import SummaryCard from '@/components/SummaryCard.vue'
 import TopBar from '@/components/TopBar.vue'
 import { CATEGORIES } from '@/engine/categories'
-import { prefetchStreak, shareResult } from '@/services/sharing'
+import { shareOptions } from '@/engine/share'
+import { accountStreak, prefetchStreak } from '@/services/sharing'
 import { useDailyStore } from '@/stores/daily'
 
 const store = useDailyStore()
@@ -80,11 +80,9 @@ const summaryRounds = computed(() =>
   }),
 )
 
-async function share() {
-  const outcome = await shareResult(store.date, store.results.map((r) => !!r?.correct), store.streak)
-  if (outcome === 'copied') toast.success('Result copied')
-  else if (outcome === 'error') toast.error('Could not copy the result')
-}
+const shareOpts = computed(() =>
+  shareOptions(store.date, store.results.map((r) => !!r?.correct), accountStreak.value ?? store.streak),
+)
 
 onMounted(() => {
   void store.init()
