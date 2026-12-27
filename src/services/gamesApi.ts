@@ -10,6 +10,8 @@ declare global {
   interface Window {
     genwiseAuth?: {
       recordAttempt(game: string, puzzleDate: string, answers: unknown[]): Promise<unknown>
+      /** Newer auth.js only: the account's current streak, null when signed out */
+      streak?(game: string): Promise<number | null>
     }
   }
 }

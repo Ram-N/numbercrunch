@@ -5,7 +5,8 @@ export interface ShareOptions {
   score: string
   grid: string
   perfect: boolean
-  lines: string[]
+  /** share.js shows it from 2 days up */
+  streak: number
 }
 
 export function shareOptions(date: string, results: boolean[], streak = 0): ShareOptions {
@@ -16,11 +17,12 @@ export function shareOptions(date: string, results: boolean[], streak = 0): Shar
     score: `${score}/${results.length}`,
     grid: results.map((r) => (r ? '🟩' : '🟥')).join(''),
     perfect: score === results.length,
-    lines: streak > 1 ? [`🔥 ${streak}-day streak`] : [],
+    streak,
   }
 }
 
 /** Plain fallback when share.js hasn't loaded. */
 export function fallbackText(o: ShareOptions): string {
-  return [`NumberCrunch ${o.date} · ${o.score} ${o.grid}`, ...o.lines, 'https://numbercrunch.genwise.in/'].join('\n')
+  const streak = o.streak >= 2 ? [`🔥 ${o.streak}-day streak`] : []
+  return [`NumberCrunch ${o.date} · ${o.score} ${o.grid}`, ...streak, 'https://numbercrunch.genwise.in/'].join('\n')
 }

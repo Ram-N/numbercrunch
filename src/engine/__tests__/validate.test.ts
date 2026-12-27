@@ -68,13 +68,13 @@ describe('shareOptions', () => {
       score: '6/8',
       grid: '🟩🟩🟩🟥🟩🟩🟥🟩',
       perfect: false,
-      lines: [],
+      streak: 0,
     })
   })
 
-  it('marks a perfect set and adds a streak of 2 or more', () => {
+  it('marks a perfect set and carries the streak', () => {
     const o = shareOptions('2026-12-23', [true, true], 3)
     expect(o.perfect).toBe(true)
-    expect(o.lines).toEqual(['🔥 3-day streak'])
+    expect(o.streak).toBe(3)
   })
 })

@@ -3,8 +3,8 @@ import type { Params } from '../types'
 import type { Category } from './types'
 
 // Divisors with a digit rule (sums, last digits): every difficulty and length.
-// No 25: "ends in 00, 25, 50 or 75" is too easy to be worth a round (Ram, 2026-12-27).
-const RULE_DIVISORS = [3, 4, 6, 8, 9, 11, 12, 15, 18, 36]
+// No 3, 4 or 25: one-step checks, too easy to be worth a round (Ram, 2026-12-27).
+const RULE_DIVISORS = [6, 8, 9, 11, 12, 15, 18, 36]
 // Checked with a last-digit trick instead: Medium and Hard, only for 3–4 digit answers
 // (Ram, 2026-12-24; Medium added 2026-12-27, since the 5-round daily has no Hard multiples).
 const TRICK_DIVISORS = [7, 13, 17, 19, 23]
@@ -58,11 +58,8 @@ function ruleTip(n: number, d: number, remainder: number): string {
   if (m !== undefined && remainder === 0) return `${d}: ${trickRule(d, m)}. ${trickChain(n, d, m)}`
   const sum = digitSum(n)
   switch (d) {
-    case 3:
     case 9:
       return `${d}: add the digits. ${digitsOf(n).join(' + ')} = ${sum}, which leaves ${sum % d} when divided by ${d}, and so does ${n}.`
-    case 4:
-      return `4: only the last two digits matter. ${pad(n % 100, 2)} ÷ 4 leaves ${(n % 100) % 4}.`
     case 8:
       return `8: only the last three digits matter. ${pad(n % 1000, 3)} ÷ 8 leaves ${(n % 1000) % 8}.`
     case 6:
@@ -93,18 +90,10 @@ const combined = (remainder: boolean, rule: string) =>
   remainder ? `${rule} For a remainder: find the nearest multiple below and subtract.` : rule
 
 const RULE_CARD: Record<number, (remainder: boolean) => string> = {
-  3: (r) =>
-    r
-      ? 'A number leaves the same remainder by 3 as its digit sum does.'
-      : 'Rule for 3: the digit sum is a multiple of 3.',
   9: (r) =>
     r
       ? 'A number leaves the same remainder by 9 as its digit sum does.'
       : 'Rule for 9: the digit sum is a multiple of 9.',
-  4: (r) =>
-    r
-      ? "Only the last two digits matter: their remainder by 4 is the number's."
-      : 'Rule for 4: the last two digits make a multiple of 4.',
   8: (r) =>
     r
       ? "Only the last three digits matter: their remainder by 8 is the number's."

@@ -59,7 +59,7 @@ import StatBox from '@/components/StatBox.vue'
 import SummaryCard from '@/components/SummaryCard.vue'
 import TopBar from '@/components/TopBar.vue'
 import { CATEGORIES } from '@/engine/categories'
-import { shareResult } from '@/services/sharing'
+import { prefetchStreak, shareResult } from '@/services/sharing'
 import { useDailyStore } from '@/stores/daily'
 
 const store = useDailyStore()
@@ -86,5 +86,8 @@ async function share() {
   else if (outcome === 'error') toast.error('Could not copy the result')
 }
 
-onMounted(() => void store.init())
+onMounted(() => {
+  void store.init()
+  prefetchStreak() // the account streak, ready before the Share tap
+})
 </script>

@@ -174,4 +174,4 @@ Eight felt like too much. The daily and Practice sets are now 6: 2 of each categ
 
 ## 14. Divisors: no 25, tricks from Medium (Ram, 2026-12-27)
 
-25 ("ends in 00, 25, 50 or 75") was too easy to be worth a round: dropped everywhere. The 5-round daily has no Hard multiples, so 7, 13, 17, 19, 23 never appeared; they're now allowed from Medium up (still 3–4 digit answers, each with its last-digit trick). Over 90 days, about 40% of Medium multiple rounds use one of them. Easy keeps the digit-rule divisors (3, 4, 6, 8, 9, 11, 12, 15, 18, 36).
+25 ("ends in 00, 25, 50 or 75") was too easy to be worth a round: dropped everywhere. The 5-round daily has no Hard multiples, so 7, 13, 17, 19, 23 never appeared; they're now allowed from Medium up (still 3–4 digit answers, each with its last-digit trick). Over 90 days, about 40% of Medium multiple rounds use one of them. Easy keeps the digit-rule divisors. Later the same day 3 and 4 went too (one-step checks), leaving 6, 8, 9, 11, 12, 15, 18, 36 everywhere, plus 7, 13, 17, 19, 23 from Medium. Over 90 days, about half of Medium multiple rounds use a trick divisor.
