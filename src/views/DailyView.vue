@@ -13,6 +13,8 @@
       <!-- Splash before a fresh daily set, so every GenWise game opens the same way -->
       <section v-else-if="splash" class="m-auto w-full space-y-6 text-center">
         <div>
+          <!-- Every GenWise splash starts with the brand -->
+          <img src="/brand/genwise-games-on-dark.svg" alt="GenWise Games" class="mx-auto mb-8 h-7" />
           <p class="mb-2 text-xs tracking-widest text-muted-foreground uppercase">Daily Challenge</p>
           <h1 class="text-4xl font-black tracking-tight">NumberCrunch</h1>
           <p class="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">

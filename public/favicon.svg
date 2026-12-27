@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#18181b"/><text x="16" y="23" font-family="system-ui,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#fafafa">7</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <mask id="gap-numbercrunch"><rect width="256" height="256" fill="#fff"/><rect x="10" y="44" width="202" height="202" rx="48" fill="#000"/></mask>
+  <rect x="52" y="18" width="186" height="186" rx="40" fill="#F5B400" transform="rotate(8 145 111)" mask="url(#gap-numbercrunch)"/>
+  <rect x="18" y="52" width="186" height="186" rx="40" fill="#00897B"/>
+  <g transform="translate(111 145) scale(0.85) translate(-128 -128)">
+  <path d="M108,74 L96,182 M160,74 L148,182 M76,108 L184,108 M72,148 L180,148" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
