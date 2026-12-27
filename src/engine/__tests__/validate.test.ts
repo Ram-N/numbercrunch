@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dailySet } from '../generator'
-import { shareText } from '../share'
+import { shareOptions } from '../share'
 import type { Puzzle } from '../types'
 import { checkSubmission, isOneSwap, validate } from '../validate'
 
@@ -60,10 +60,21 @@ describe('validate', () => {
   })
 })
 
-describe('shareText', () => {
-  it('matches the PRD format', () => {
-    expect(shareText('2026-12-23', [true, true, true, false, true, true, false, true])).toBe(
-      'NumberCrunch 2026-12-23 · 6/8 🟩🟩🟩🟥🟩🟩🟥🟩',
-    )
+describe('shareOptions', () => {
+  it('gives the score and a spoiler-free grid', () => {
+    expect(shareOptions('2026-12-23', [true, true, true, false, true, true, false, true])).toEqual({
+      game: 'numbercrunch',
+      date: '2026-12-23',
+      score: '6/8',
+      grid: '🟩🟩🟩🟥🟩🟩🟥🟩',
+      perfect: false,
+      lines: [],
+    })
+  })
+
+  it('marks a perfect set and adds a streak of 2 or more', () => {
+    const o = shareOptions('2026-12-23', [true, true], 3)
+    expect(o.perfect).toBe(true)
+    expect(o.lines).toEqual(['🔥 3-day streak'])
   })
 })

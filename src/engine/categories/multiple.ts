@@ -3,8 +3,10 @@ import type { Params } from '../types'
 import type { Category } from './types'
 
 // Divisors with a digit rule (sums, last digits): every difficulty and length.
-const RULE_DIVISORS = [3, 4, 6, 8, 9, 11, 12, 15, 18, 25, 36]
-// Checked with a last-digit trick instead: Hard only, and only for 3–4 digit answers (Ram, 2026-12-24).
+// No 25: "ends in 00, 25, 50 or 75" is too easy to be worth a round (Ram, 2026-12-27).
+const RULE_DIVISORS = [3, 4, 6, 8, 9, 11, 12, 15, 18, 36]
+// Checked with a last-digit trick instead: Medium and Hard, only for 3–4 digit answers
+// (Ram, 2026-12-24; Medium added 2026-12-27, since the 5-round daily has no Hard multiples).
 const TRICK_DIVISORS = [7, 13, 17, 19, 23]
 const TRICK_MAX_LENGTH = 4
 
@@ -63,8 +65,6 @@ function ruleTip(n: number, d: number, remainder: number): string {
       return `4: only the last two digits matter. ${pad(n % 100, 2)} ÷ 4 leaves ${(n % 100) % 4}.`
     case 8:
       return `8: only the last three digits matter. ${pad(n % 1000, 3)} ÷ 8 leaves ${(n % 1000) % 8}.`
-    case 25:
-      return `25: only the last two digits matter; multiples end in 00, 25, 50 or 75. ${pad(n % 100, 2)} ÷ 25 leaves ${(n % 100) % 25}.`
     case 6:
       return `6 = 2 × 3: a multiple of 6 is even and its digit sum is a multiple of 3. ${n} ends in ${n % 10}; its digit sum is ${sum}.`
     case 12:
@@ -109,10 +109,6 @@ const RULE_CARD: Record<number, (remainder: boolean) => string> = {
     r
       ? "Only the last three digits matter: their remainder by 8 is the number's."
       : 'Rule for 8: the last three digits make a multiple of 8.',
-  25: (r) =>
-    r
-      ? "Only the last two digits matter: their remainder by 25 is the number's."
-      : 'Rule for 25: it ends in 00, 25, 50 or 75.',
   6: (r) => combined(r, 'Rule for 6 = 2 × 3: even, and the digit sum is a multiple of 3.'),
   12: (r) =>
     combined(
@@ -139,7 +135,7 @@ export const multiple: Category = {
   variants: (difficulty) => (difficulty === 'easy' ? ['standard'] : ['standard', 'remainder']),
 
   paramGroups(difficulty, variant, length) {
-    const tricks = difficulty === 'hard' && length <= TRICK_MAX_LENGTH
+    const tricks = difficulty !== 'easy' && length <= TRICK_MAX_LENGTH
     const divisors = tricks ? [...RULE_DIVISORS, ...TRICK_DIVISORS] : RULE_DIVISORS
     return divisors.map((divisor) =>
       variant === 'remainder'

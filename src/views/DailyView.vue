@@ -81,7 +81,7 @@ const summaryRounds = computed(() =>
 )
 
 async function share() {
-  const outcome = await shareResult(store.date, store.results.map((r) => !!r?.correct))
+  const outcome = await shareResult(store.date, store.results.map((r) => !!r?.correct), store.streak)
   if (outcome === 'copied') toast.success('Result copied')
   else if (outcome === 'error') toast.error('Could not copy the result')
 }

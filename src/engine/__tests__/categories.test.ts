@@ -47,7 +47,7 @@ describe('tips fit the number', () => {
   })
 
   it('every multiple tip states the true remainder', () => {
-    for (const d of [3, 4, 8, 9, 11, 25, 7, 13, 17, 19])
+    for (const d of [3, 4, 8, 9, 11, 7, 13, 17, 19, 23])
       for (let n = 100; n < 2000; n += 37)
         expect(multiple.tip(n, { divisor: d, remainder: 1 })).toMatch(
           new RegExp(`leaves ${n % d}( when|\\.)`),
@@ -85,13 +85,16 @@ describe('tips fit the number', () => {
     expect(multiple.rule({ divisor: 19 }, 'standard')).toMatch(/double it and add it/)
   })
 
-  it('keeps last-digit-trick divisors to Hard 3–4 digit answers', () => {
+  it('last-digit-trick divisors: Medium and Hard, 3–4 digit answers only; never 25', () => {
     const divisors = (d: 'easy' | 'medium' | 'hard', length: number) =>
       multiple.paramGroups(d, 'standard', length).map((g) => g[0]!.divisor)
+    expect(divisors('medium', 3)).toEqual(expect.arrayContaining([7, 13, 17, 19, 23]))
     expect(divisors('hard', 4)).toContain(19)
     expect(divisors('hard', 5)).not.toContain(19)
-    expect(divisors('medium', 4)).not.toContain(7)
-    expect(divisors('hard', 5)).toEqual([3, 4, 6, 8, 9, 11, 12, 15, 18, 25, 36])
+    expect(divisors('easy', 3)).not.toContain(13)
+    expect(divisors('hard', 5)).toEqual([3, 4, 6, 8, 9, 11, 12, 15, 18, 36])
+    for (const d of ['easy', 'medium', 'hard'] as const)
+      for (const len of [3, 4, 5]) expect(divisors(d, len)).not.toContain(25)
   })
 
   it('square', () => {
