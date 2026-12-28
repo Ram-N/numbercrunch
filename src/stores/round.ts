@@ -37,13 +37,43 @@ export interface RoundHooks {
   onSubmit: (record: RoundRecord) => void
 }
 
+/** A round counts at most this much time: past it the player has wandered off. */
+export const ROUND_TIME_CAP_MS = 5 * 60_000
+
+/**
+ * Time spent on a round: runs only while the page is visible, capped at ROUND_TIME_CAP_MS.
+ * (A tab left open for hours once showed 421 minutes for a 5-round game.)
+ */
+function roundClock() {
+  let banked = 0
+  let since: number | null = null
+  const hidden = () => typeof document !== 'undefined' && document.hidden
+  const pause = () => {
+    if (since !== null) banked += Date.now() - since
+    since = null
+  }
+  const resume = () => {
+    if (since === null && !hidden()) since = Date.now()
+  }
+  if (typeof document !== 'undefined')
+    document.addEventListener('visibilitychange', () => (hidden() ? pause() : resume()))
+  return {
+    restart() {
+      banked = 0
+      since = null
+      resume()
+    },
+    elapsed: () => Math.min(banked + (since === null ? 0 : Date.now() - since), ROUND_TIME_CAP_MS),
+  }
+}
+
 export function createRound(hooks: RoundHooks) {
   const board = ref<Board>({ slots: [], selected: null, selectedTile: null })
   /** Bumped on every refusal so the same message re-triggers the shake. */
   const nudge = ref<{ text: string; at?: number; id: number } | null>(null)
   const ruleOpen = ref(false)
   let ruleSeen = false
-  let startedAt = Date.now()
+  const clock = roundClock()
 
   const active = () => (hooks.canPlay() ? hooks.puzzle() : null)
 
@@ -53,7 +83,7 @@ export function createRound(hooks: RoundHooks) {
     nudge.value = null
     ruleOpen.value = false
     ruleSeen = false
-    startedAt = Date.now()
+    clock.restart()
   }
 
   function refuse(text: string, at?: number) {
@@ -116,7 +146,7 @@ export function createRound(hooks: RoundHooks) {
     hooks.onSubmit({
       digits,
       correct: validate(p, digits).isValid,
-      ms: Date.now() - startedAt,
+      ms: clock.elapsed(),
       ruleCard: ruleSeen,
     })
   }
@@ -128,7 +158,7 @@ export function createRound(hooks: RoundHooks) {
     hooks.onSubmit({
       digits: boardDigits(p, board.value),
       correct: false,
-      ms: Date.now() - startedAt,
+      ms: clock.elapsed(),
       ruleCard: ruleSeen,
       timedOut: true,
     })

@@ -35,7 +35,7 @@
         :breakdown="store.breakdown"
         :rounds="summaryRounds"
         :elapsed-ms="store.elapsedMs"
-        :streak="store.streak"
+        :streak="streak"
         :share-options="shareOpts"
       />
 
@@ -80,9 +80,10 @@ const summaryRounds = computed(() =>
   }),
 )
 
-const shareOpts = computed(() =>
-  shareOptions(store.date, store.results.map((r) => !!r?.correct), accountStreak.value ?? store.streak),
-)
+/** Signed in: the account's streak (all devices); a guest: this device's. */
+const streak = computed(() => accountStreak.value ?? store.streak)
+
+const shareOpts = computed(() => shareOptions(store.date, store.results.map((r) => !!r?.correct), streak.value))
 
 onMounted(() => {
   void store.init()

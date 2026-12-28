@@ -2,6 +2,7 @@
   <section class="space-y-5 text-center">
     <div>
       <div class="text-xs uppercase tracking-widest text-muted-foreground">Daily Puzzle · {{ date }}</div>
+      <div v-if="score === total" class="perfect-crown mt-2 text-5xl leading-none" aria-hidden="true">👑</div>
       <div class="mt-1 font-mono text-6xl font-bold tabular-nums">{{ score }} / {{ total }}</div>
       <div class="mt-2 text-2xl tracking-wider" aria-hidden="true">{{ grid }}</div>
     </div>
@@ -63,3 +64,17 @@ const props = defineProps<{
 const grid = computed(() => props.rounds.map((r) => (r.correct ? '🟩' : '🟥')).join(''))
 const time = computed(() => formatTime(props.elapsedMs))
 </script>
+
+<style scoped>
+/* Perfect score: a crown drops onto the score, as in DatePick and BorderLine */
+.perfect-crown {
+  animation: crown-drop 0.6s ease-out;
+}
+@keyframes crown-drop {
+  from { transform: translateY(-24px) scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .perfect-crown { animation: none; }
+}
+</style>

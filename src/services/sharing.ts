@@ -6,8 +6,21 @@ import { ref } from 'vue'
 /** The account's current streak; null for guests or until it arrives (then the device's is used). */
 export const accountStreak = ref<number | null>(null)
 
-export function prefetchStreak() {
+function fetchStreak() {
   window.genwiseAuth?.streak?.('numbercrunch')
     .then((n) => { accountStreak.value = n })
     .catch(() => {})
+}
+
+let listening = false
+
+/** Fetches the account streak now, and again whenever a save lands (auth.js fires genwise-auth:stats). */
+export function prefetchStreak() {
+  fetchStreak()
+  if (listening) return
+  listening = true
+  // Fetched on page load, the streak is yesterday's until today's game is saved
+  window.addEventListener('genwise-auth:stats', (e) => {
+    if ((e as CustomEvent).detail === 'numbercrunch') fetchStreak()
+  })
 }

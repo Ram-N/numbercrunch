@@ -10,7 +10,10 @@
           in a row{{ score > bestBefore ? ' · new best!' : ` · best ${bestBefore}` }}
         </div>
       </div>
-      <div v-else class="mt-1 font-mono text-6xl font-bold tabular-nums">{{ score }} / {{ total }}</div>
+      <template v-else>
+        <div v-if="score === total" class="perfect-crown mt-2 text-5xl leading-none" aria-hidden="true">👑</div>
+        <div class="mt-1 font-mono text-6xl font-bold tabular-nums">{{ score }} / {{ total }}</div>
+      </template>
     </div>
 
     <div class="grid grid-cols-3 gap-2">
@@ -50,3 +53,17 @@ defineProps<{
 }>()
 const emit = defineEmits<{ again: []; options: [] }>()
 </script>
+
+<style scoped>
+/* Perfect score: a crown drops onto the score, as in DatePick and BorderLine */
+.perfect-crown {
+  animation: crown-drop 0.6s ease-out;
+}
+@keyframes crown-drop {
+  from { transform: translateY(-24px) scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .perfect-crown { animation: none; }
+}
+</style>
