@@ -47,15 +47,20 @@ describe('dailySet', () => {
     expect(dailySet('2026-12-23')).not.toEqual(dailySet('2026-12-24'))
   })
 
-  it('has 5 rounds: 2 MultipleChoice and 2 SquareDance, then a standard 3-digit PrimeLocation', () => {
+  it('has 5 rounds E E M M H: 1 PrimeLocation (standard, 3-digit), 2 MultipleChoice, 2 SquareDance', () => {
     for (const date of dates) {
       const set = dailySet(date)
       expect(set.map((p) => p.difficulty)).toEqual(DAILY_DIFFICULTIES)
-      const count = (c: CategoryId) => set.slice(0, 4).filter((p) => p.category === c).length
-      expect([count('multiple'), count('square')]).toEqual([2, 2])
-      expect(set[4]).toMatchObject({ category: 'prime', variant: 'standard', length: 3 })
+      const count = (c: CategoryId) => set.filter((p) => p.category === c).length
+      expect([count('prime'), count('multiple'), count('square')]).toEqual([1, 2, 2])
+      expect(set.find((p) => p.category === 'prime')).toMatchObject({ variant: 'standard', length: 3 })
       expect(set[0]!.category === 'square' && set[1]!.category === 'square').toBe(false)
     }
+  })
+
+  it('moves the PrimeLocation round around: Easy, Medium and Hard all happen', () => {
+    const levels = new Set(dates.map((d) => dailySet(d).find((p) => p.category === 'prime')!.difficulty))
+    expect([...levels].sort()).toEqual(['easy', 'hard', 'medium'])
   })
 
   it('PrimeLocation answers are always 3 digits, daily or Practice', () => {

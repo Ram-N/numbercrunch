@@ -3,25 +3,25 @@
 exports[`dailySet > is pinned for fixed dates (change deliberately) 1`] = `
 [
   [
-    "multiple:standard:15r0:0156:3 → 5106 → 105,150,165,510,615",
-    "multiple:standard:15r0:045:3 → 054 → 405,450,540",
-    "square:standard:-:0256:3 → 6250 → 256,625",
-    "square:standard:-:3478:3 → 8473 → 784",
-    "prime:standard:-:00689:3 → 60908 → 809",
+    "prime:standard:-:578:3 → 578 → 587,857",
+    "multiple:standard:15r0:0189:3 → 1089 → 180,810",
+    "square:standard:-:1478:3 → 8714 → 784,841",
+    "square:standard:-:2489:3 → 8492 → 289",
+    "multiple:remainder:23r17:34455:4 → 53544 → 5445",
   ],
   [
-    "multiple:standard:8r0:1247:3 → 2174 → 472,712",
-    "square:standard:-:148:3 → 148 → 841",
-    "square:standard:-:2789:3 → 8297 → 289,729",
-    "multiple:standard:19r0:0346:3 → 0643 → 304",
-    "prime:standard:-:3566:3 → 6635 → 563,653",
+    "multiple:standard:18r0:4589:3 → 4895 → 594,954",
+    "square:standard:-:2456:3 → 5426 → 256,625",
+    "square:standard:-:3456:4 → 5346 → 4356",
+    "multiple:standard:17r0:0289:4 → 9820 → 2890,8092",
+    "prime:standard:-:55889:3 → 88559 → 859",
   ],
   [
-    "multiple:standard:6r0:0236:3 → 6230 → 306,360,630",
-    "multiple:standard:8r0:2357:3 → 3257 → 352,752",
-    "square:standard:-:0235:4 → 5320 → 3025",
-    "square:standard:-:2345:3 → 2543 → 324",
-    "prime:standard:-:03488:3 → 80384 → 883",
+    "prime:standard:-:0478:3 → 8074 → 487",
+    "multiple:standard:11r0:148:3 → 481 → 418,814",
+    "square:standard:-:2567:3 → 5672 → 256,576,625",
+    "square:standard:-:1246:4 → 1264 → 6241",
+    "multiple:remainder:12r3:00114:5 → 14100 → 40011",
   ],
 ]
 `;

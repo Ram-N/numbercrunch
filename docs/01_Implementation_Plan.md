@@ -168,10 +168,14 @@ Eight felt like too much. The daily and Practice sets are now 6: 2 of each categ
 
 4-digit primes are too hard to check by hand (testing needs primes up to 97; for 3 digits, up to 31). Now:
 - **PrimeLocation answers are 3 digits everywhere** (`maxLength: 3` on the category; the generator drops longer shapes). Hard prime rounds draw 3 digits from 4–5 tiles with at most 2 answers.
-- **Daily = 5 rounds:** 2 MultipleChoice + 2 SquareDance shuffled into rounds 1–4 (E E M M), then a Hard PrimeLocation (`DAILY_MIX`, `DAILY_FINALE`). Practice sets follow the same order (or 5 of the focused category); Marathon picks any category evenly.
+- **Daily = 5 rounds:** 2 MultipleChoice + 2 SquareDance shuffled into rounds 1–4 (E E M M), then a Hard PrimeLocation. *Superseded 2026-12-28 (§15): all five are shuffled.* Practice sets follow the same order (or 5 of the focused category); Marathon picks any category evenly.
 - **Un-Factor is Practice-only**, as a 3-tile swap (only 3 swaps, so the daily leaves it out: `exclude: ['unfactor']`).
 - games-api unchanged (the parser already accepts 3-tile Un-Factor). Pinned-dates snapshot updated; games in progress keep their puzzles.
 
 ## 14. Divisors: no 25, tricks from Medium (Ram, 2026-12-27)
 
 25 ("ends in 00, 25, 50 or 75") was too easy to be worth a round: dropped everywhere. The 5-round daily has no Hard multiples, so 7, 13, 17, 19, 23 never appeared; they're now allowed from Medium up (still 3–4 digit answers, each with its last-digit trick). Over 90 days, about 40% of Medium multiple rounds use one of them. Easy keeps the digit-rule divisors. Later the same day 3 and 4 went too (one-step checks), leaving 6, 8, 9, 11, 12, 15, 18, 36 everywhere, plus 7, 13, 17, 19, 23 from Medium. Over 90 days, about half of Medium multiple rounds use a trick divisor.
+
+## 15. Prime round anywhere (Ram, 2026-12-28)
+
+The 5 rounds stay Easy, Easy, Medium, Medium, Hard, but the categories (1 PrimeLocation, 2 MultipleChoice, 2 SquareDance) are shuffled across them each day, so the prime round can be Easy, Medium or Hard (`DAILY_MIX` in `generator.ts`). Still at most one SquareDance in the two Easy rounds. Over 90 days the prime sat in rounds 1–5 on 24/22/17/16/11 days: about chance by slot count. Practice sets shuffle the same way.

@@ -71,21 +71,20 @@ function displayOrder(rand: Rand, entry: Entry, length: number): number[] {
   return tiles
 }
 
-// 5 rounds (Ram, 2026-12-25; the PRD had 8): 2 MultipleChoice and 2 SquareDance shuffled into rounds 1–4,
-// then a 3-digit PrimeLocation to finish
+// 5 rounds, always Easy, Easy, Medium, Medium, Hard (Ram, 2026-12-25; the PRD had 8).
+// 1 PrimeLocation, 2 MultipleChoice, 2 SquareDance, shuffled across those slots each day (Ram, 2026-12-28).
 export const DAILY_DIFFICULTIES: Difficulty[] = ['easy', 'easy', 'medium', 'medium', 'hard']
-export const DAILY_MIX: CategoryId[] = ['multiple', 'multiple', 'square', 'square']
-export const DAILY_FINALE: CategoryId = 'prime'
+export const DAILY_MIX: CategoryId[] = ['prime', 'multiple', 'multiple', 'square', 'square']
 /** Un-Factor is Practice-only: with 3 tiles there are only 3 swaps to try. */
 const DAILY_OPTIONS: PuzzleOptions = { exclude: ['unfactor'] }
 
-/** Categories for rounds 1–5: the mix in random order, the finale last. */
+/** Categories for rounds 1–5: the mix in random order. */
 function dailyOrder(rand: Rand): CategoryId[] {
   let order: CategoryId[]
   // Easy squares are scarce: at most one SquareDance in rounds 1–2
   do order = shuffle(rand, DAILY_MIX)
   while (order[0] === 'square' && order[1] === 'square')
-  return [...order, DAILY_FINALE]
+  return order
 }
 
 /** The Daily Puzzle for a UTC date string (YYYY-MM-DD). Same date → same 5 puzzles. */
