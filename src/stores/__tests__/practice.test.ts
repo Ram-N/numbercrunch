@@ -37,8 +37,10 @@ function answer(store: Store, right = true) {
     }
     return
   }
-  if (right) return target.forEach((d) => store.typeDigit(d))
-  const used: number[] = []
+  // A given first digit is already placed: type the rest
+  const skip = p.given ? 1 : 0
+  if (right) return target.slice(skip).forEach((d) => store.typeDigit(d))
+  const used: number[] = p.given ? [p.given.tile] : []
   const pickWrong = (prefix: number[]): number[] | null => {
     if (prefix.length === p.length)
       return p.validSolutions.includes(Number(prefix.join(''))) ? null : prefix
@@ -51,7 +53,7 @@ function answer(store: Store, right = true) {
     }
     return null
   }
-  pickWrong([])!.forEach((d) => store.typeDigit(d))
+  pickWrong(p.given ? [p.tiles[p.given.tile]!] : [])!.slice(skip).forEach((d) => store.typeDigit(d))
 }
 
 describe('practice store', () => {

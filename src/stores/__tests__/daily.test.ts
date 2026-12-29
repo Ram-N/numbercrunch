@@ -17,7 +17,7 @@ function solve(store: ReturnType<typeof useDailyStore>) {
     const [a, b] = p.tiles.flatMap((d, i) => (d === target[i] ? [] : [i]))
     store.tapSlotAt(a!)
     store.tapSlotAt(b!)
-  } else target.forEach((d) => store.typeDigit(d))
+  } else target.slice(p.given ? 1 : 0).forEach((d) => store.typeDigit(d)) // a given first digit is already placed
 }
 
 describe('daily store', () => {
