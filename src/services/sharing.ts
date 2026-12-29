@@ -7,8 +7,11 @@ import { ref } from 'vue'
 export const accountStreak = ref<number | null>(null)
 
 function fetchStreak() {
-  window.genwiseAuth?.streak?.('numbercrunch')
-    .then((n) => { accountStreak.value = n })
+  window.genwiseAuth
+    ?.streak?.('numbercrunch')
+    .then((n) => {
+      accountStreak.value = n
+    })
     .catch(() => {})
 }
 

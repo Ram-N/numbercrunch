@@ -12,16 +12,16 @@ exports[`dailySet > is pinned for fixed dates (change deliberately) 1`] = `
   [
     "multiple:standard:18r0:4589:3 → 4895 → 594,954",
     "square:standard:-:2456:3 → 5426 → 256,625",
-    "square:standard:-:3456:4 → 5346 → 4356",
-    "multiple:standard:17r0:0289:4 → 9820 → 2890,8092",
-    "prime:standard:-:55889:3 → 88559 → 859",
+    "square:standard:-:1489:4:g1 → 8149 → 1849",
+    "multiple:standard:17r0:0249:4 → 4092 → 4029",
+    "prime:standard:-:3558:3 → 5385 → 853",
   ],
   [
     "prime:standard:-:0478:3 → 8074 → 487",
     "multiple:standard:11r0:148:3 → 481 → 418,814",
     "square:standard:-:2567:3 → 5672 → 256,576,625",
-    "square:standard:-:1246:4 → 1264 → 6241",
-    "multiple:remainder:12r3:00114:5 → 14100 → 40011",
+    "square:standard:-:1467:4:g4 → 1764 → 4761",
+    "multiple:remainder:15r13:02278:3 → 02872 → 208",
   ],
 ]
 `;

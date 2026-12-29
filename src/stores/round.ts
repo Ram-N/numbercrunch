@@ -27,6 +27,7 @@ const NUDGES: Record<GuardError | MoveError, (p: Puzzle) => string> = {
   'not-one-swap': () => 'Swap exactly two tiles',
   full: () => 'All slots are full: tap a placed tile to send it back',
   'pick-tile': () => 'Pick a tile first, then tap a slot',
+  locked: (p) => `The ${p.given ? p.tiles[p.given.tile] : ''} is placed for you`,
 }
 
 export interface RoundHooks {

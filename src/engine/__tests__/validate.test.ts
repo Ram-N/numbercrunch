@@ -41,6 +41,20 @@ describe('checkSubmission', () => {
   })
 })
 
+describe('checkSubmission with a given digit', () => {
+  it('refuses an answer that moved it', () => {
+    const p: Puzzle = {
+      ...standard,
+      category: 'square',
+      tiles: [9, 5, 6, 7],
+      length: 4,
+      given: { slot: 0, tile: 3 },
+    }
+    expect(checkSubmission(p, [7, 5, 6, 9])).toBeNull()
+    expect(checkSubmission(p, [9, 5, 6, 7])).toBe('not-from-pool')
+  })
+})
+
 describe('validate', () => {
   it('scores with the explanation and a tip', () => {
     const r = validate(standard, [1, 3, 7])

@@ -3,7 +3,7 @@ import { CATEGORIES } from '../categories'
 import { RULES } from '../difficulty'
 import { DAILY_DIFFICULTIES, dailySet, generatePuzzle } from '../generator'
 import { mulberry32 } from '../rng'
-import type { CategoryId, Difficulty, Puzzle } from '../types'
+import { givenOf, type CategoryId, type Difficulty, type Puzzle } from '../types'
 import { expectedSolutions } from './bruteForce'
 
 function datesFrom(start: string, days: number): string[] {
@@ -53,14 +53,43 @@ describe('dailySet', () => {
       expect(set.map((p) => p.difficulty)).toEqual(DAILY_DIFFICULTIES)
       const count = (c: CategoryId) => set.filter((p) => p.category === c).length
       expect([count('prime'), count('multiple'), count('square')]).toEqual([1, 2, 2])
-      expect(set.find((p) => p.category === 'prime')).toMatchObject({ variant: 'standard', length: 3 })
+      expect(set.find((p) => p.category === 'prime')).toMatchObject({
+        variant: 'standard',
+        length: 3,
+      })
       expect(set[0]!.category === 'square' && set[1]!.category === 'square').toBe(false)
     }
   })
 
   it('moves the PrimeLocation round around: Easy, Medium and Hard all happen', () => {
-    const levels = new Set(dates.map((d) => dailySet(d).find((p) => p.category === 'prime')!.difficulty))
+    const levels = new Set(
+      dates.map((d) => dailySet(d).find((p) => p.category === 'prime')!.difficulty),
+    )
     expect([...levels].sort()).toEqual(['easy', 'hard', 'medium'])
+  })
+
+  it('4+ digit SquareDance gives its first digit; 3-digit squares do not', () => {
+    const rand = mulberry32(21)
+    const squares = [
+      ...dates.flatMap((d) => dailySet(d)),
+      ...(['medium', 'hard'] as const).flatMap((d) =>
+        Array.from({ length: 40 }, () => generatePuzzle('square', d, rand)),
+      ),
+    ].filter((p) => p.category === 'square')
+    const wrong = squares.filter((p) => {
+      if (p.length < 4) return p.given !== undefined
+      const d = p.given ? p.tiles[p.given.tile] : undefined
+      return (
+        p.given?.slot !== 0 ||
+        !p.id.endsWith(`:g${d}`) ||
+        !p.validSolutions.every((n) => String(n)[0] === String(d)) ||
+        !CATEGORIES.square
+          .prompt(p.params, p.variant, p.length, givenOf(p))
+          .endsWith(`starting with ${d}`)
+      )
+    })
+    expect(wrong.map((p) => p.id)).toEqual([])
+    expect(squares.some((p) => p.given)).toBe(true)
   })
 
   it('PrimeLocation answers are always 3 digits, daily or Practice', () => {

@@ -1,6 +1,6 @@
 import { categoryOf } from './generator'
 import { toNumber } from './numberTheory'
-import type { GuardError, Puzzle, ValidationResult } from './types'
+import { givenOf, type GuardError, type Puzzle, type ValidationResult } from './types'
 
 /** Checks run before scoring: a refused submission doesn't use up the attempt. */
 export function checkSubmission(puzzle: Puzzle, digits: number[]): GuardError | null {
@@ -8,6 +8,8 @@ export function checkSubmission(puzzle: Puzzle, digits: number[]): GuardError | 
   if (digits[0] === 0) return 'leading-zero'
   if (digits.length !== puzzle.length || !fromPool(digits, puzzle.tiles)) return 'not-from-pool'
   if (puzzle.variant === 'unfactor' && !isOneSwap(puzzle.tiles, digits)) return 'not-one-swap'
+  if (puzzle.given && digits[puzzle.given.slot] !== puzzle.tiles[puzzle.given.tile])
+    return 'not-from-pool'
   return null
 }
 
@@ -21,7 +23,7 @@ export function validate(puzzle: Puzzle, digits: number[]): ValidationResult {
     isValid: category.test(n, puzzle.params),
     submittedNumber: n,
     ...category.explain(n, puzzle.params),
-    tip: category.tip(n, puzzle.params),
+    tip: category.tip(n, puzzle.params, givenOf(puzzle)),
   }
 }
 

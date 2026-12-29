@@ -49,7 +49,12 @@ export function swapNumbers(tiles: number[]): Set<number> {
 
 /** What the puzzle's validSolutions should be, by brute force. */
 export function expectedSolutions(p: Puzzle): { solutions: number[]; candidates: number } {
-  const candidates = p.variant === 'unfactor' ? swapNumbers(p.tiles) : allNumbers(p.tiles, p.length)
+  let candidates = p.variant === 'unfactor' ? swapNumbers(p.tiles) : allNumbers(p.tiles, p.length)
+  if (p.given) {
+    // The given tile sits in its slot: only arrangements with that digit there
+    const d = String(p.tiles[p.given.tile])
+    candidates = new Set([...candidates].filter((n) => String(n)[p.given!.slot] === d))
+  }
   const solutions = [...candidates].filter((n) => passes(p, n)).sort((a, b) => a - b)
   return { solutions, candidates: candidates.size }
 }

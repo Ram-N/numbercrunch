@@ -4,8 +4,14 @@ import type { RoundRecord } from '@/services/persistence'
 import { createRound, ROUND_TIME_CAP_MS } from '../round'
 
 const puzzle: Puzzle = {
-  id: 't', category: 'prime', variant: 'standard', difficulty: 'easy', params: {},
-  tiles: [1, 3, 7], length: 3, validSolutions: [137, 173, 317, 371],
+  id: 't',
+  category: 'prime',
+  variant: 'standard',
+  difficulty: 'easy',
+  params: {},
+  tiles: [1, 3, 7],
+  length: 3,
+  validSolutions: [137, 173, 317, 371],
 }
 
 function setHidden(hidden: boolean) {

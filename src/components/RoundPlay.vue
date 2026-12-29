@@ -8,6 +8,7 @@
       :state="playing ? 'playing' : game.record?.correct ? 'correct' : 'wrong'"
       :targeting="game.board.selectedTile !== null"
       :lifted="lifted('slot')"
+      :locked="game.puzzle.given?.slot ?? null"
       :hover="drag.hover.value?.kind === 'slot' ? drag.hover.value.index : null"
       :shake="game.nudge"
       @tap="(i) => drag.wasDrag() || game.tapSlotAt(i)"
@@ -67,6 +68,7 @@ import { Button } from '@/components/ui/button'
 import { useTileDrag } from '@/composables/useTileDrag'
 import { boardDigits, usedTiles } from '@/engine/board'
 import { CATEGORIES } from '@/engine/categories'
+import { givenOf } from '@/engine/types'
 import type { RoundState } from '@/stores/round'
 
 const props = defineProps<{ game: RoundState; nextLabel: string }>()
@@ -100,7 +102,7 @@ const hint = computed(() => {
 
 const ruleText = computed(() => {
   const p = props.game.puzzle
-  return p ? CATEGORIES[p.category].rule(p.params, p.variant) : ''
+  return p ? CATEGORIES[p.category].rule(p.params, p.variant, givenOf(p)) : ''
 })
 
 function onKey(e: KeyboardEvent) {

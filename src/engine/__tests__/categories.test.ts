@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CATEGORIES } from '../categories'
 import { TRICK_MULTIPLIER } from '../categories/multiple'
+import { rootRange } from '../categories/square'
 import { mod } from '../numberTheory'
 
 const { prime, multiple, square } = CATEGORIES
@@ -55,7 +56,9 @@ describe('tips fit the number', () => {
   })
 
   it('last-digit tricks: n is a multiple of d exactly when a + m·b is (all n < 100,000)', () => {
-    for (const [d, m] of Object.entries(TRICK_MULTIPLIER).map(([d, m]) => [Number(d), m] as const)) {
+    for (const [d, m] of Object.entries(TRICK_MULTIPLIER).map(
+      ([d, m]) => [Number(d), m] as const,
+    )) {
       const wrong: number[] = []
       for (let n = 10; n < 100_000; n++)
         if ((n % d === 0) !== (mod(Math.floor(n / 10) + m * (n % 10), d) === 0)) wrong.push(n)
@@ -94,11 +97,45 @@ describe('tips fit the number', () => {
     expect(divisors('easy', 3)).not.toContain(13)
     expect(divisors('hard', 5)).toEqual([6, 8, 9, 11, 12, 15, 18, 36])
     for (const d of ['easy', 'medium', 'hard'] as const)
-      for (const len of [3, 4, 5]) expect(divisors(d, len).filter((x) => [3, 4, 25].includes(x!))).toEqual([])
+      for (const len of [3, 4, 5])
+        expect(divisors(d, len).filter((x) => [3, 4, 25].includes(x!))).toEqual([])
   })
 
   it('square', () => {
     expect(square.tip(623, {})).toMatch(/^Ending rule.*ends in 3/)
     expect(square.tip(624, {})).toMatch(/^Digital-root rule.*gives 3/)
+  })
+})
+
+describe('SquareDance root range (first digit given)', () => {
+  it('bounds the root', () => {
+    expect(rootRange({ firstDigit: 7, length: 4 })).toEqual({ lo: 84, hi: 89 })
+    expect(rootRange({ firstDigit: 1, length: 4 })).toEqual({ lo: 32, hi: 44 })
+    expect(rootRange({ firstDigit: 9, length: 4 })).toEqual({ lo: 95, hi: 99 })
+    expect(rootRange({ firstDigit: 1, length: 5 })).toEqual({ lo: 100, hi: 141 })
+  })
+
+  it('is exactly the roots of squares with that first digit', () => {
+    for (const length of [4, 5])
+      for (let d = 1; d <= 9; d++) {
+        const { lo, hi } = rootRange({ firstDigit: d, length })
+        const roots: number[] = []
+        for (let r = 1; r * r < 10 ** length; r++) {
+          const s = String(r * r)
+          if (s.length === length && s[0] === String(d)) roots.push(r)
+        }
+        expect([lo, hi]).toEqual([roots[0], roots[roots.length - 1]])
+      }
+  })
+
+  it('rule card and tip use it', () => {
+    const g = { firstDigit: 7, length: 4 }
+    expect(square.rule({}, 'standard', g)).toMatch(
+      /root from 84 \(84² = 7056\) to 89 \(89² = 7921\)/,
+    )
+    expect(square.tip(7569, {}, g)).toMatch(
+      /^7569 = 87²\. A 4-digit square starting with 7 has a root from 84/,
+    )
+    expect(square.tip(7596, {}, g)).toMatch(/Square those and match your tiles/)
   })
 })

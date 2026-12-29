@@ -179,3 +179,7 @@ Eight felt like too much. The daily and Practice sets are now 6: 2 of each categ
 ## 15. Prime round anywhere (Ram, 2026-12-28)
 
 The 5 rounds stay Easy, Easy, Medium, Medium, Hard, but the categories (1 PrimeLocation, 2 MultipleChoice, 2 SquareDance) are shuffled across them each day, so the prime round can be Easy, Medium or Hard (`DAILY_MIX` in `generator.ts`). Still at most one SquareDance in the two Easy rounds. Over 90 days the prime sat in rounds 1–5 on 24/22/17/16/11 days: about chance by slot count. Practice sets shuffle the same way.
+
+## 16. Squares: first digit given (Ram, 2026-12-28)
+
+Ram brute-forced a 4-digit square: not fun. SquareDance answers of 4+ digits now come with the first digit placed and locked (`givesFirstDigitFrom: 4` on the category; `Puzzle.given`; id ends `:g<digit>`). The generator picks a pool and the first digit of one of its answers, keeps only answers with that digit, and requires a choice to remain. The prompt says "starting with 7"; the Rule Card teaches the root range (starts with 7, 4 digits → roots 84 to 89, so square those and match the tiles), and the tip works it on the answer. The given tile can't be moved, replaced or removed (`isLocked` in `board.ts`); `checkSubmission` refuses an answer without it. Tests: brute force with the lock, root ranges for every first digit and length 4–5, board behaviour.

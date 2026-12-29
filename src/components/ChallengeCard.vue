@@ -6,7 +6,7 @@
       <Badge variant="outline">{{ puzzle.length }} digits</Badge>
       <Badge variant="outline" class="capitalize">{{ puzzle.difficulty }}</Badge>
     </div>
-    <h2 class="text-xl font-semibold text-balance">{{ category.prompt(puzzle.params, puzzle.variant, puzzle.length) }}</h2>
+    <h2 class="text-xl font-semibold text-balance">{{ category.prompt(puzzle.params, puzzle.variant, puzzle.length, givenOf(puzzle)) }}</h2>
     <p class="text-sm text-muted-foreground">
       {{ count }} valid {{ count === 1 ? 'answer' : 'answers' }}
     </p>
@@ -17,7 +17,7 @@
 import { computed } from 'vue'
 import { Badge } from '@/components/ui/badge'
 import { CATEGORIES } from '@/engine/categories'
-import { VARIANT_LABEL, type Puzzle } from '@/engine/types'
+import { givenOf, VARIANT_LABEL, type Puzzle } from '@/engine/types'
 
 const props = defineProps<{ puzzle: Puzzle }>()
 const category = computed(() => CATEGORIES[props.puzzle.category])

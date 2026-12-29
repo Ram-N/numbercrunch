@@ -14,8 +14,14 @@ import {
 import type { Puzzle } from '../types'
 
 const standard: Puzzle = {
-  id: 't', category: 'prime', variant: 'standard', difficulty: 'easy', params: {},
-  tiles: [0, 3, 1, 7], length: 3, validSolutions: [],
+  id: 't',
+  category: 'prime',
+  variant: 'standard',
+  difficulty: 'easy',
+  params: {},
+  tiles: [0, 3, 1, 7],
+  length: 3,
+  validSolutions: [],
 }
 const unfactor: Puzzle = { ...standard, variant: 'unfactor', tiles: [1, 0, 4, 7], length: 4 }
 
@@ -104,7 +110,9 @@ describe('board: keyboard', () => {
 
   it('fills the first gap when slots were filled out of order', () => {
     const b = dropTile(standard, newBoard(standard), 3, 0).board
-    expect(placeDigit(standard, dropTile(standard, b, 1, 2).board, 1).board.slots).toEqual([3, 2, 1])
+    expect(placeDigit(standard, dropTile(standard, b, 1, 2).board, 1).board.slots).toEqual([
+      3, 2, 1,
+    ])
   })
 })
 
@@ -122,5 +130,34 @@ describe('board: Un-Factor', () => {
     b = tapSlot(unfactor, tapSlot(unfactor, b, 2).board, 3).board
     expect(boardDigits(unfactor, b)).toEqual([1, 0, 7, 4])
     expect(boardDigits(unfactor, moveSlot(unfactor, b, 3, 0).board)).toEqual([4, 0, 7, 1])
+  })
+})
+
+describe('board: given first digit', () => {
+  const given: Puzzle = {
+    ...standard,
+    category: 'square',
+    tiles: [9, 5, 6, 7],
+    length: 4,
+    given: { slot: 0, tile: 3 },
+  }
+
+  it('starts with the given tile in place and keeps it there', () => {
+    let b = newBoard(given)
+    expect(b.slots).toEqual([3, null, null, null])
+    expect(tapSlot(given, b, 0).error).toBe('locked')
+    expect(tapSlot(given, selectTile(given, b, 0), 0).error).toBe('locked')
+    expect(dropTile(given, b, 0, 0).error).toBe('locked')
+    expect(clearSlot(given, b, 0)).toBe(b)
+    b = dropTile(given, b, 1, 1).board // 7 5 _ _
+    expect(moveSlot(given, b, 1, 0).error).toBe('locked')
+    expect(boardDigits(given, removeLast(given, removeLast(given, b)))).toEqual([7])
+    expect(boardDigits(given, newBoard(given))).toEqual([7])
+  })
+
+  it('typed digits fill around it', () => {
+    let b = newBoard(given)
+    for (const d of [5, 6, 9]) b = placeDigit(given, b, d).board
+    expect(boardDigits(given, b)).toEqual([7, 5, 6, 9])
   })
 })

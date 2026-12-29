@@ -18,8 +18,20 @@ export interface Puzzle {
   /** Tiles in display order. For Un-Factor, the starting arrangement in the slots. */
   tiles: number[]
   length: number
-  /** Ascending. */
+  /** Ascending (already limited to answers that keep the given digit in place). */
   validSolutions: number[]
+  /** A tile placed for the player and locked: `tiles[tile]` sits in `slot`. */
+  given?: { slot: number; tile: number }
+}
+
+/** What the player was told up front, for puzzle-specific rules and tips. */
+export interface Given {
+  firstDigit: number
+  length: number
+}
+
+export function givenOf(p: Puzzle): Given | undefined {
+  return p.given ? { firstDigit: p.tiles[p.given.tile]!, length: p.length } : undefined
 }
 
 export interface Explanation {

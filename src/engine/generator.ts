@@ -1,3 +1,4 @@
+import { arrangements } from './arrange'
 import { catalogue, type Entry } from './catalogue'
 import { CATEGORIES, type Category } from './categories'
 import { RULES } from './difficulty'
@@ -23,10 +24,16 @@ export function generatePuzzle(
   const category = CATEGORIES[categoryId]
   const rules = RULES[difficulty]
   const variant =
-    options.variant ?? pick(rand, category.variants(difficulty).filter((v) => !options.exclude?.includes(v)))
+    options.variant ??
+    pick(
+      rand,
+      category.variants(difficulty).filter((v) => !options.exclude?.includes(v)),
+    )
   const cap = options.cap ?? rules.cap
   const maxLength = category.maxLength ?? Infinity
-  const shapes = (variant === 'unfactor' ? rules.swapShapes : rules.shapes).filter(([, length]) => length <= maxLength)
+  const shapes = (variant === 'unfactor' ? rules.swapShapes : rules.shapes).filter(
+    ([, length]) => length <= maxLength,
+  )
 
   // Random shape, then random parameter group, then random params: the first config with puzzles wins
   for (const [pool, length] of shuffle(rand, shapes)) {
@@ -35,7 +42,13 @@ export function generatePuzzle(
         const config = { category, variant, params, pool, length, maxRepeat: rules.maxRepeat }
         const fits = catalogue(config).filter((e) => cap === null || e.solutions.length <= cap)
         if (fits.length === 0) continue
-        const entry = pick(rand, fits)
+        const locks = length >= (category.givesFirstDigitFrom ?? Infinity)
+        const found = locks
+          ? lockFirstDigit(rand, fits, length)
+          : { entry: pick(rand, fits), digit: undefined }
+        if (!found) continue
+        const { entry, digit } = found
+        const tiles = entry.start ?? displayOrder(rand, entry, length)
         return {
           id: [
             categoryId,
@@ -44,19 +57,41 @@ export function generatePuzzle(
             entry.pool.join(''),
             length,
             ...(entry.start ? [entry.start.join('')] : []),
+            ...(digit !== undefined ? [`g${digit}`] : []),
           ].join(':'),
           category: categoryId,
           variant,
           difficulty,
           params,
-          tiles: entry.start ?? displayOrder(rand, entry, length),
+          tiles,
           length,
           validSolutions: entry.solutions,
+          ...(digit !== undefined ? { given: { slot: 0, tile: tiles.indexOf(digit) } } : {}),
         }
       }
     }
   }
   throw new Error(`No ${difficulty} ${categoryId} ${variant} puzzle with cap ${cap}`)
+}
+
+/**
+ * Picks a pool and a first digit to give away: the first digit of one of its answers. The answers
+ * shrink to those starting with it; it must still leave a choice (not every arrangement left passes).
+ */
+function lockFirstDigit(
+  rand: Rand,
+  fits: Entry[],
+  length: number,
+): { entry: Entry; digit: number } | null {
+  for (const entry of shuffle(rand, fits)) {
+    const firsts = [...new Set(entry.solutions.map((n) => Number(String(n)[0])))]
+    for (const digit of shuffle(rand, firsts)) {
+      const solutions = entry.solutions.filter((n) => Number(String(n)[0]) === digit)
+      const options = arrangements(entry.pool, length).filter((n) => Number(String(n)[0]) === digit)
+      if (solutions.length < options.length) return { entry: { ...entry, solutions }, digit }
+    }
+  }
+  return null
 }
 
 /** Shuffled tiles; when they fill the slots, don't show an answer already in place. */
@@ -91,7 +126,9 @@ function dailyOrder(rand: Rand): CategoryId[] {
 export function dailySet(date: string): Puzzle[] {
   const rand = mulberry32(dateToSeed(date))
   const seen = new Set<string>()
-  return dailyOrder(rand).map((id, i) => freshPuzzle(id, DAILY_DIFFICULTIES[i]!, rand, DAILY_OPTIONS, seen))
+  return dailyOrder(rand).map((id, i) =>
+    freshPuzzle(id, DAILY_DIFFICULTIES[i]!, rand, DAILY_OPTIONS, seen),
+  )
 }
 
 /**
@@ -107,7 +144,8 @@ function freshPuzzle(
 ): Puzzle {
   const repeats = (p: Puzzle) => seen.has(p.id) || p.validSolutions.some((n) => seen.has(`=${n}`))
   let puzzle = generatePuzzle(category, difficulty, rand, options)
-  for (let tries = 0; tries < 5 && repeats(puzzle); tries++) puzzle = generatePuzzle(category, difficulty, rand, options)
+  for (let tries = 0; tries < 5 && repeats(puzzle); tries++)
+    puzzle = generatePuzzle(category, difficulty, rand, options)
   seen.add(puzzle.id)
   for (const n of puzzle.validSolutions) seen.add(`=${n}`)
   return puzzle
@@ -139,7 +177,12 @@ export function practiceDifficulty(index: number, hard: boolean): Difficulty {
  * One practice puzzle for round `index`. Marathon calls this round by round; `seen` carries what this
  * run has played (see freshPuzzle).
  */
-export function practicePuzzle(options: PracticeOptions, index: number, rand: Rand, seen = new Set<string>()): Puzzle {
+export function practicePuzzle(
+  options: PracticeOptions,
+  index: number,
+  rand: Rand,
+  seen = new Set<string>(),
+): Puzzle {
   // Marathon without a focus: any category, evenly
   const category = options.category ?? pick(rand, Object.keys(CATEGORIES) as CategoryId[])
   const difficulty = practiceDifficulty(index, options.hard)
@@ -148,7 +191,9 @@ export function practicePuzzle(options: PracticeOptions, index: number, rand: Ra
 
 /** A practice set (5): focused, or ordered like the daily (Un-Factor can appear here). */
 export function practiceSet(options: PracticeOptions, rand: Rand): Puzzle[] {
-  const order = options.category ? DAILY_DIFFICULTIES.map(() => options.category!) : dailyOrder(rand)
+  const order = options.category
+    ? DAILY_DIFFICULTIES.map(() => options.category!)
+    : dailyOrder(rand)
   const seen = new Set<string>()
   return order.map((category, i) => practicePuzzle({ ...options, category }, i, rand, seen))
 }
