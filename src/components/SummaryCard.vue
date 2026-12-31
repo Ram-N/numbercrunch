@@ -1,5 +1,9 @@
 <template>
   <section class="space-y-5 text-center">
+    <!-- The GenWise Games logo always leads home to the games menu -->
+    <a href="https://games.genwise.in" class="mx-auto block w-fit" title="More GenWise Games">
+      <img src="/brand/genwise-games-on-dark.svg" alt="GenWise Games" class="h-6" />
+    </a>
     <div>
       <div class="text-xs uppercase tracking-widest text-muted-foreground">Daily Puzzle · {{ date }}</div>
       <div v-if="score === total" class="perfect-crown mt-2 text-5xl leading-none" aria-hidden="true">👑</div>
@@ -25,6 +29,11 @@
       </div>
     </div>
 
+    <div class="space-y-2">
+      <div class="text-xs uppercase tracking-widest text-muted-foreground">Your week</div>
+      <WeekStrip :days="week" :today="date" />
+    </div>
+
     <div class="flex flex-col gap-2">
       <!-- Standard GenWise Share + Copy (games-api share.js) -->
       <genwise-share :options.prop="shareOptions" />
@@ -48,6 +57,8 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Button } from '@/components/ui/button'
 import type { ShareOptions } from '@/engine/share'
+import WeekStrip from '@/components/WeekStrip.vue'
+import type { DayTile } from '@/services/history'
 import { formatTime } from '@/utils/formatTime'
 
 const props = defineProps<{
@@ -58,6 +69,8 @@ const props = defineProps<{
   rounds: { name: string; answer: string; correct: boolean }[]
   elapsedMs: number
   streak: number
+  /** The last 7 days, oldest first */
+  week: DayTile[]
   shareOptions: ShareOptions
 }>()
 

@@ -4,6 +4,7 @@ import type { CategoryId, Puzzle } from '@/engine/types'
 const KEYS = {
   SESSION: 'numbercrunch_daily',
   STATS: 'numbercrunch_stats',
+  HISTORY: 'numbercrunch_history',
 } as const
 
 export interface RoundRecord {
@@ -71,8 +72,33 @@ export function loadStats(): PlayerStats {
   }
 }
 
+// ── Score per day, for the end screen's last 7 days ─────────────────────────
+export interface DayResult {
+  score: number
+  total: number
+}
+
+/** This device's finished dailies: 'YYYY-MM-DD' → score. */
+export function loadHistory(): Record<string, DayResult> {
+  try {
+    const raw = localStorage.getItem(KEYS.HISTORY)
+    return raw ? JSON.parse(raw) : {}
+  } catch {
+    return {}
+  }
+}
+
+export function saveDayResult(date: string, score: number, total: number): void {
+  const history = loadHistory()
+  history[date] = { score, total }
+  try {
+    localStorage.setItem(KEYS.HISTORY, JSON.stringify(history))
+  } catch {}
+}
+
 /** Counts a finished daily once per date; the streak is consecutive UTC days. */
 export function recordCompletion(date: string, score: number, total: number): PlayerStats {
+  saveDayResult(date, score, total)
   const stats = loadStats()
   if (stats.lastPlayedDate === date) return stats
   stats.streak = stats.lastPlayedDate === previousDay(date) ? stats.streak + 1 : 1

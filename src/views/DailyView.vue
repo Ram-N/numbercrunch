@@ -14,7 +14,9 @@
       <section v-else-if="splash" class="m-auto w-full space-y-6 text-center">
         <div>
           <!-- Every GenWise splash starts with the brand -->
-          <img src="/brand/genwise-games-on-dark.svg" alt="GenWise Games" class="mx-auto mb-8 h-7" />
+          <a href="https://games.genwise.in" class="mx-auto mb-8 block w-fit" title="More GenWise Games">
+            <img src="/brand/genwise-games-on-dark.svg" alt="GenWise Games" class="h-7" />
+          </a>
           <p class="mb-2 text-xs tracking-widest text-muted-foreground uppercase">Daily Challenge</p>
           <h1 class="text-4xl font-black tracking-tight">NumberCrunch</h1>
           <p class="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
@@ -36,6 +38,7 @@
         :rounds="summaryRounds"
         :elapsed-ms="store.elapsedMs"
         :streak="streak"
+        :week="week"
         :share-options="shareOpts"
       />
 
@@ -59,6 +62,8 @@ import SummaryCard from '@/components/SummaryCard.vue'
 import TopBar from '@/components/TopBar.vue'
 import { CATEGORIES } from '@/engine/categories'
 import { shareOptions } from '@/engine/share'
+import { accountHistory, lastDays, prefetchHistory } from '@/services/history'
+import { loadHistory } from '@/services/persistence'
 import { accountStreak, prefetchStreak } from '@/services/sharing'
 import { useDailyStore } from '@/stores/daily'
 
@@ -80,6 +85,14 @@ const summaryRounds = computed(() =>
   }),
 )
 
+/** Last 7 days: this device's record, the account's on top, and today's game as played. */
+const week = computed(() =>
+  lastDays(
+    { ...loadHistory(), ...accountHistory.value, [store.date]: { score: store.score, total: store.puzzles.length } },
+    store.date,
+  ),
+)
+
 /** Signed in: the account's streak (all devices); a guest: this device's. */
 const streak = computed(() => accountStreak.value ?? store.streak)
 
@@ -88,5 +101,6 @@ const shareOpts = computed(() => shareOptions(store.date, store.results.map((r) 
 onMounted(() => {
   void store.init()
   prefetchStreak() // the account streak, ready before the Share tap
+  prefetchHistory()
 })
 </script>

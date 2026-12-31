@@ -12,6 +12,8 @@ declare global {
       recordAttempt(game: string, puzzleDate: string, answers: unknown[]): Promise<unknown>
       /** Newer auth.js only: the account's current streak, null when signed out */
       streak?(game: string): Promise<number | null>
+      /** Resolves with the player (or null) once games-api has answered /me */
+      ready?: Promise<{ id: string; name: string } | null>
     }
   }
 }
